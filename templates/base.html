@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block naslov %}Porudžbine gostiju{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='stil.css') }}">
+</head>
+<body>
+    <header>
+        <a class="logo" href="{{ url_for('pocetna') }}">Porudžbine gostiju</a>
+    </header>
+    <main>
+        {% block sadrzaj %}{% endblock %}
+    </main>
+</body>
+</html>
