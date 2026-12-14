@@ -1,8 +1,14 @@
+import secrets
+from datetime import datetime
+
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
 
 db = SQLAlchemy()
+
+MENADZER = "Menadžer"
+RECEPCIONER = "Recepcioner"
 
 
 # SQLite proverava strane ključeve tek kad se ovo uključi
@@ -11,3 +17,77 @@ def ukljuci_strane_kljuceve(veza, zapis):
     kursor = veza.cursor()
     kursor.execute("PRAGMA foreign_keys = ON")
     kursor.close()
+
+
+def novi_token():
+    return secrets.token_hex(4).upper()
+
+
+class Zaposleni(db.Model):
+    __tablename__ = "Zaposleni"
+    __table_args__ = (
+        db.CheckConstraint("uloga IN ('Menadžer', 'Recepcioner')", name="ck_zaposleni_uloga"),
+    )
+
+    sifra_zaposlenog = db.Column(db.Integer, primary_key=True)
+    ime = db.Column(db.String(50), nullable=False)
+    prezime = db.Column(db.String(50), nullable=False)
+    korisnicko_ime = db.Column(db.String(30), nullable=False, unique=True)
+    lozinka = db.Column(db.String(255), nullable=False)
+    uloga = db.Column(db.String(20), nullable=False)
+    aktivan = db.Column(db.Boolean, nullable=False, default=True)
+
+
+class Kategorija(db.Model):
+    __tablename__ = "Kategorija"
+
+    sifra_kategorije = db.Column(db.Integer, primary_key=True)
+    naziv = db.Column(db.String(50), nullable=False, unique=True)
+
+
+class Stavka(db.Model):
+    __tablename__ = "Stavka"
+    __table_args__ = (
+        db.CheckConstraint("cena >= 0", name="ck_stavka_cena"),
+    )
+
+    sifra_stavke = db.Column(db.Integer, primary_key=True)
+    naziv = db.Column(db.String(100), nullable=False)
+    opis = db.Column(db.String(300))
+    cena = db.Column(db.Numeric(10, 2), nullable=False)
+    slika = db.Column(db.String(200))
+    aktivna = db.Column(db.Boolean, nullable=False, default=True)
+    sifra_kategorije = db.Column(db.Integer, db.ForeignKey("Kategorija.sifra_kategorije"), nullable=False)
+
+    kategorija = db.relationship("Kategorija", backref="stavke")
+
+
+class Soba(db.Model):
+    __tablename__ = "Soba"
+
+    broj_sobe = db.Column(db.String(10), primary_key=True)
+    sprat = db.Column(db.Integer, nullable=False)
+
+    def aktivan_qr(self):
+        for kod in self.qr_kodovi:
+            if kod.aktivan:
+                return kod
+        return None
+
+
+class QRKod(db.Model):
+    __tablename__ = "QR_kod"
+    __table_args__ = (
+        # PR11: jedna soba ne može da ima dva aktivna koda
+        db.Index("ix_jedan_aktivan_qr", "broj_sobe", unique=True, sqlite_where=db.text("aktivan = 1")),
+    )
+
+    sifra_qr = db.Column(db.Integer, primary_key=True)
+    token = db.Column(db.String(20), nullable=False, unique=True)
+    datum_izdavanja = db.Column(db.DateTime, nullable=False, default=datetime.now)
+    aktivan = db.Column(db.Boolean, nullable=False, default=True)
+    broj_sobe = db.Column(db.String(10), db.ForeignKey("Soba.broj_sobe"), nullable=False)
+    sifra_zaposlenog = db.Column(db.Integer, db.ForeignKey("Zaposleni.sifra_zaposlenog"), nullable=False)
+
+    soba = db.relationship("Soba", backref="qr_kodovi")
+    zaposleni = db.relationship("Zaposleni", backref="qr_kodovi")
