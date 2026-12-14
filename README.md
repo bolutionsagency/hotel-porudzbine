@@ -20,8 +20,17 @@ Potreban je Python 3.12. U folderu projekta:
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
+python pocetni_podaci.py
 python app.py
 ```
 
 Aplikacija se otvara na adresi http://127.0.0.1:5000/. Na Linuxu i macOS-u okruženje se aktivira sa
 `source venv/bin/activate`.
+
+## Baza podataka
+
+Koristi se SQLite baza `instance/hotel.db`. Tabele su opisane u `models.py` i odgovaraju relacionom
+modelu iz `docs/`. Skripta `pocetni_podaci.py` briše postojeće tabele, pravi ih ponovo i upisuje
+probne podatke: četiri statusa, tri zaposlena, četiri kategorije sa 15 stavki, šest soba sa QR kodovima
+i devet porudžbina u različitim statusima. Skripta može da se pokrene ponovo kad god bazu treba vratiti
+na početno stanje.
