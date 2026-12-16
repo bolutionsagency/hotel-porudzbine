@@ -1,16 +1,42 @@
 {% extends "base.html" %}
+{% from "ikone.html" import ikona %}
 
 {% block naslov %}Prijava{% endblock %}
 
-{% block sadrzaj %}
-<h1>Prijava zaposlenih</h1>
-<form method="post" class="forma">
-    <label>Korisničko ime
-        <input type="text" name="korisnicko_ime" value="{{ korisnicko_ime }}" required autofocus>
-    </label>
-    <label>Lozinka
-        <input type="password" name="lozinka" required>
-    </label>
-    <button type="submit">Prijavi se</button>
-</form>
+{% block telo %}
+<main class="prijava">
+    <aside class="prijava-pozdrav">
+        <p>Dobro došli nazad</p>
+    </aside>
+    <div class="prijava-panel">
+        <span class="logo logo-svetli"><span class="logo-znak">P</span>Porudžbine gostiju</span>
+        <div class="prijava-forma">
+            <h1 class="uspon">Prijava</h1>
+            {% for vrsta, poruka in get_flashed_messages(with_categories=true) %}
+                {% if vrsta == "uspeh" %}
+                <p class="obavestenje uspon">{{ poruka }}</p>
+                {% else %}
+                <p class="greska-linija uspon" role="alert">{{ ikona("upozorenje", 15) }} {{ poruka }}</p>
+                {% endif %}
+            {% endfor %}
+            <form method="post" class="uspon uspon-2" novalidate>
+                <div class="polje polje-prijava">
+                    <input id="korisnicko_ime" name="korisnicko_ime" placeholder=" " value="{{ korisnicko_ime }}"
+                           autocomplete="username" autocapitalize="none" spellcheck="false"
+                           {% if "korisnicko_ime" in neispravno %}class="neispravno"{% endif %} autofocus>
+                    <label for="korisnicko_ime">Korisničko ime</label>
+                </div>
+                <div class="polje polje-prijava">
+                    <input id="lozinka" name="lozinka" type="password" placeholder=" " autocomplete="current-password"
+                           {% if "lozinka" in neispravno %}class="neispravno"{% endif %}>
+                    <label for="lozinka">Lozinka</label>
+                </div>
+                {% if greska %}
+                <p class="greska-linija" role="alert">{{ ikona("upozorenje", 15) }} {{ greska }}</p>
+                {% endif %}
+                <button type="submit" class="dugme-prijava">Prijavi se {{ ikona("strelica", 16) }}</button>
+            </form>
+        </div>
+    </div>
+</main>
 {% endblock %}

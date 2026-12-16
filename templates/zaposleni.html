@@ -1,39 +1,52 @@
 {% extends "base.html" %}
+{% from "ikone.html" import ikona %}
 
 {% block naslov %}Zaposleni{% endblock %}
 
 {% block sadrzaj %}
-<h1>Zaposleni</h1>
-<p><a class="dugme" href="{{ url_for('zaposleni_forma') }}">Novi zaposleni</a></p>
+<div class="zaglavlje-strane">
+    <h1>Zaposleni</h1>
+    <a class="dodaj" href="{{ url_for('zaposleni_forma') }}" title="Novi zaposleni" aria-label="Novi zaposleni">{{ ikona("plus") }}</a>
+</div>
 
-<table>
-    <tr>
-        <th>Ime i prezime</th>
-        <th>Korisničko ime</th>
-        <th>Uloga</th>
-        <th>Nalog</th>
-        <th></th>
-    </tr>
-    {% for z in zaposleni %}
-    <tr {% if not z.aktivan %}class="neaktivan"{% endif %}>
-        <td>{{ z.ime }} {{ z.prezime }}</td>
-        <td>{{ z.korisnicko_ime }}</td>
-        <td>{{ z.uloga }}</td>
-        <td>{% if z.aktivan %}Aktivan{% else %}Deaktiviran{% endif %}</td>
-        <td class="akcije">
-            <a href="{{ url_for('zaposleni_forma', sifra=z.sifra_zaposlenog) }}">Izmeni</a>
-            {% if z.sifra_zaposlenog != session.sifra_zaposlenog %}
-            <form method="post" action="{{ url_for('promeni_aktivnost_zaposlenog', sifra=z.sifra_zaposlenog) }}">
-                <button type="submit">{% if z.aktivan %}Deaktiviraj{% else %}Aktiviraj{% endif %}</button>
-            </form>
-            <form method="post" action="{{ url_for('obrisi_zaposlenog', sifra=z.sifra_zaposlenog) }}"
-                  onsubmit="return confirm('Da li sigurno želite da obrišete ovog zaposlenog?');">
-                <button type="submit" class="opasno">Obriši</button>
-            </form>
-            {% endif %}
-        </td>
-    </tr>
-    {% endfor %}
+<table class="lista">
+    <thead>
+        <tr>
+            <th>Zaposleni</th>
+            <th>Uloga</th>
+            <th>Nalog</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for z in zaposleni %}
+        <tr {% if not z.aktivan %}class="neaktivan"{% endif %}>
+            <td>
+                <span class="ime-reda">{{ z.ime }} {{ z.prezime }}</span>
+                <span class="sporedni-red">{{ z.korisnicko_ime }}</span>
+            </td>
+            <td>{{ z.uloga }}</td>
+            <td>
+                {% if z.aktivan %}<span class="oznaka">Aktivan</span>
+                {% else %}<span class="oznaka ugasena">Deaktiviran</span>{% endif %}
+            </td>
+            <td class="akcije">
+                <a class="ikona-dugme" href="{{ url_for('zaposleni_forma', sifra=z.sifra_zaposlenog) }}"
+                   title="Izmeni" aria-label="Izmeni">{{ ikona("olovka") }}</a>
+                {% if z.sifra_zaposlenog != session.sifra_zaposlenog %}
+                <form method="post" action="{{ url_for('promeni_aktivnost_zaposlenog', sifra=z.sifra_zaposlenog) }}">
+                    <button type="submit" class="ikona-dugme"
+                            title="{% if z.aktivan %}Deaktiviraj{% else %}Aktiviraj{% endif %}"
+                            aria-label="{% if z.aktivan %}Deaktiviraj{% else %}Aktiviraj{% endif %}">{{ ikona("iskljuci") }}</button>
+                </form>
+                <form method="post" action="{{ url_for('obrisi_zaposlenog', sifra=z.sifra_zaposlenog) }}"
+                      onsubmit="return confirm('Obrisati zaposlenog {{ z.ime }} {{ z.prezime }}?');">
+                    <button type="submit" class="ikona-dugme opasno" title="Obriši" aria-label="Obriši">{{ ikona("kanta") }}</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
 </table>
-<p>Zaposleni koji je izdao QR kod, doneo odluku o porudžbini ili potvrdio isporuku ne briše se, nego se deaktivira.</p>
 {% endblock %}

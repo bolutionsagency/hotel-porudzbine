@@ -1,3 +1,4 @@
+{% from "ikone.html" import ikona %}
 <!DOCTYPE html>
 <html lang="sr">
 <head>
@@ -7,25 +8,37 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='stil.css') }}">
 </head>
 <body>
-    <header>
-        <a class="logo" href="{{ url_for('pocetna') }}">Porudžbine gostiju</a>
-        {% if session.sifra_zaposlenog %}
-        <nav>
-            {% if session.uloga == "Menadžer" %}
-            <a href="{{ url_for('zaposleni') }}">Zaposleni</a>
-            {% endif %}
-        </nav>
-        <div class="korisnik">
-            {{ session.ime }} ({{ session.uloga }})
-            <a href="{{ url_for('odjava') }}">Odjava</a>
-        </div>
-        {% endif %}
-    </header>
-    <main>
-        {% for vrsta, poruka in get_flashed_messages(with_categories=true) %}
-        <p class="poruka {{ vrsta }}">{{ poruka }}</p>
-        {% endfor %}
-        {% block sadrzaj %}{% endblock %}
-    </main>
+    {% block telo %}
+    <div class="okvir">
+        <aside class="meni">
+            <a class="logo" href="{{ url_for('pocetna') }}"><span class="logo-znak">P</span>Porudžbine gostiju</a>
+            <nav>
+                {% if session.uloga == "Menadžer" %}
+                <a href="{{ url_for('zaposleni') }}"
+                   {% if request.endpoint in ("zaposleni", "zaposleni_forma") %}class="aktivan"{% endif %}>
+                    {{ ikona("zaposleni") }} Zaposleni
+                </a>
+                {% endif %}
+            </nav>
+            <div class="korisnik">
+                <span class="inicijali">{{ session.ime.split()|map("first")|join }}</span>
+                <span class="korisnik-podaci">
+                    <strong>{{ session.ime }}</strong>
+                    <span>{{ session.uloga }}</span>
+                </span>
+                <a class="odjava" href="{{ url_for('odjava') }}" title="Odjava" aria-label="Odjava">{{ ikona("odjava") }}</a>
+            </div>
+        </aside>
+        <main class="sadrzaj">
+            {% for vrsta, poruka in get_flashed_messages(with_categories=true) %}
+            <p class="poruka {{ vrsta }}">
+                {% if vrsta == "greska" %}{{ ikona("upozorenje", 16) }}{% else %}{{ ikona("kvacica", 16) }}{% endif %}
+                {{ poruka }}
+            </p>
+            {% endfor %}
+            {% block sadrzaj %}{% endblock %}
+        </main>
+    </div>
+    {% endblock %}
 </body>
 </html>

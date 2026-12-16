@@ -1,34 +1,47 @@
 {% extends "base.html" %}
+{% from "ikone.html" import ikona %}
 
 {% block naslov %}{% if z %}Izmena zaposlenog{% else %}Novi zaposleni{% endif %}{% endblock %}
 
 {% block sadrzaj %}
-<p><a href="{{ url_for('zaposleni') }}">Nazad na zaposlene</a></p>
-<h1>{% if z %}Izmena zaposlenog{% else %}Novi zaposleni{% endif %}</h1>
+<a class="nazad" href="{{ url_for('zaposleni') }}">{{ ikona("nazad", 16) }} Zaposleni</a>
+<div class="zaglavlje-strane">
+    <h1>{% if z %}{{ z.ime }} {{ z.prezime }}{% else %}Novi zaposleni{% endif %}</h1>
+</div>
 
-<form method="post" class="forma">
-    <label>Ime
-        <input type="text" name="ime" maxlength="50" value="{{ podaci.ime or '' }}" required>
-    </label>
-    <label>Prezime
-        <input type="text" name="prezime" maxlength="50" value="{{ podaci.prezime or '' }}" required>
-    </label>
-    <label>Korisničko ime
-        <input type="text" name="korisnicko_ime" maxlength="30" value="{{ podaci.korisnicko_ime or '' }}" required>
-    </label>
-    <label>
-        {% if z %}Nova lozinka, prazno ako se ne menja{% else %}Lozinka, bar 6 znakova{% endif %}
-        <input type="password" name="lozinka" {% if not z %}required{% endif %}>
-    </label>
-    <label>Uloga
-        <select name="uloga">
-            <option {% if podaci.uloga == "Recepcioner" %}selected{% endif %}>Recepcioner</option>
-            <option {% if podaci.uloga == "Menadžer" %}selected{% endif %}>Menadžer</option>
-        </select>
-    </label>
-    <div>
+<form method="post" class="forma-prozor">
+    <div class="red-polja">
+        <div class="polje">
+            <input id="ime" name="ime" maxlength="50" placeholder=" " value="{{ podaci.ime or '' }}" required>
+            <label for="ime">Ime</label>
+        </div>
+        <div class="polje">
+            <input id="prezime" name="prezime" maxlength="50" placeholder=" " value="{{ podaci.prezime or '' }}" required>
+            <label for="prezime">Prezime</label>
+        </div>
+    </div>
+    <div class="red-polja">
+        <div class="polje">
+            <input id="korisnicko_ime" name="korisnicko_ime" maxlength="30" placeholder=" "
+                   value="{{ podaci.korisnicko_ime or '' }}" autocomplete="off" required>
+            <label for="korisnicko_ime">Korisničko ime</label>
+        </div>
+        <div class="polje">
+            <select id="uloga" name="uloga">
+                <option {% if podaci.uloga == "Recepcioner" %}selected{% endif %}>Recepcioner</option>
+                <option {% if podaci.uloga == "Menadžer" %}selected{% endif %}>Menadžer</option>
+            </select>
+            <label for="uloga">Uloga</label>
+        </div>
+    </div>
+    <div class="polje">
+        <input id="lozinka" name="lozinka" type="password" placeholder=" " autocomplete="new-password"
+               {% if not z %}required{% endif %}>
+        <label for="lozinka">{% if z %}Nova lozinka{% else %}Lozinka{% endif %}</label>
+    </div>
+    <div class="dugmad">
+        <a class="dugme sporedno" href="{{ url_for('zaposleni') }}">Odustani</a>
         <button type="submit">Sačuvaj</button>
-        <a href="{{ url_for('zaposleni') }}">Odustani</a>
     </div>
 </form>
 {% endblock %}
