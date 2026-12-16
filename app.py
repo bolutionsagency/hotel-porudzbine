@@ -19,13 +19,13 @@ db.init_app(app)
 def prijava_obavezna(funkcija):
     @wraps(funkcija)
     def provera(*args, **kwargs):
-        zaposleni = None
-        if "sifra_zaposlenog" in session:
-            zaposleni = db.session.get(Zaposleni, session["sifra_zaposlenog"])
+        if "sifra_zaposlenog" not in session:
+            return redirect(url_for("prijava"))
+        zaposleni = db.session.get(Zaposleni, session["sifra_zaposlenog"])
         # PR12: deaktiviran zaposleni gubi pristup i ako je već bio prijavljen
         if zaposleni is None or not zaposleni.aktivan:
             session.clear()
-            flash("Prvo se prijavite.", "greska")
+            flash("Vaš nalog više nije aktivan. Obratite se menadžeru.", "greska")
             return redirect(url_for("prijava"))
         # uloga se čita iz baze, jer je menadžer u međuvremenu može promeniti
         session["uloga"] = zaposleni.uloga
@@ -55,21 +55,33 @@ def prijava():
     if request.method == "GET":
         if "sifra_zaposlenog" in session:
             return redirect(url_for("pocetna"))
-        return render_template("prijava.html", korisnicko_ime="")
+        return render_template("prijava.html", korisnicko_ime="", neispravno=[])
 
     korisnicko_ime = request.form.get("korisnicko_ime", "").strip()
     lozinka = request.form.get("lozinka", "")
-    if not korisnicko_ime or not lozinka:
-        flash("Unesite korisničko ime i lozinku.", "greska")
-        return render_template("prijava.html", korisnicko_ime=korisnicko_ime)
 
-    zaposleni = Zaposleni.query.filter_by(korisnicko_ime=korisnicko_ime).first()
-    if zaposleni is None or not check_password_hash(zaposleni.lozinka, lozinka):
-        flash("Pogrešno korisničko ime ili lozinka.", "greska")
-        return render_template("prijava.html", korisnicko_ime=korisnicko_ime)
-    if not zaposleni.aktivan:
-        flash("Ovaj nalog je deaktiviran.", "greska")
-        return render_template("prijava.html", korisnicko_ime=korisnicko_ime)
+    greska = None
+    neispravno = []
+    if not korisnicko_ime and not lozinka:
+        greska = "Unesite korisničko ime i lozinku."
+        neispravno = ["korisnicko_ime", "lozinka"]
+    elif not korisnicko_ime:
+        greska = "Unesite korisničko ime."
+        neispravno = ["korisnicko_ime"]
+    elif not lozinka:
+        greska = "Unesite lozinku."
+        neispravno = ["lozinka"]
+    else:
+        zaposleni = Zaposleni.query.filter_by(korisnicko_ime=korisnicko_ime).first()
+        if zaposleni is None or not check_password_hash(zaposleni.lozinka, lozinka):
+            greska = "Korisničko ime ili lozinka nisu tačni."
+            neispravno = ["korisnicko_ime", "lozinka"]
+        elif not zaposleni.aktivan:
+            greska = "Ovaj nalog je deaktiviran. Obratite se menadžeru."
+
+    if greska:
+        return render_template("prijava.html", korisnicko_ime=korisnicko_ime, greska=greska,
+                               neispravno=neispravno)
 
     session.clear()
     session["sifra_zaposlenog"] = zaposleni.sifra_zaposlenog
