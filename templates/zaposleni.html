@@ -20,6 +20,12 @@
         <td>{{ z.uloga }}</td>
         <td class="akcije">
             <a href="{{ url_for('zaposleni_forma', sifra=z.sifra_zaposlenog) }}">Izmeni</a>
+            {% if z.sifra_zaposlenog != session.sifra_zaposlenog %}
+            <form method="post" action="{{ url_for('obrisi_zaposlenog', sifra=z.sifra_zaposlenog) }}"
+                  onsubmit="return confirm('Da li sigurno želite da obrišete ovog zaposlenog?');">
+                <button type="submit" class="opasno">Obriši</button>
+            </form>
+            {% endif %}
         </td>
     </tr>
     {% endfor %}

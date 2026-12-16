@@ -143,3 +143,15 @@ td.akcije form {
     display: inline-block;
     margin-right: 8px;
 }
+
+td.akcije button {
+    padding: 4px 10px;
+}
+
+button.opasno {
+    background: #a33a2c;
+}
+
+button.opasno:hover {
+    background: #82291e;
+}

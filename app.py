@@ -142,5 +142,22 @@ def zaposleni_forma(sifra=None):
     return redirect(url_for("zaposleni"))
 
 
+@app.route("/zaposleni/<int:sifra>/brisanje", methods=["POST"])
+@prijava_obavezna
+@samo_menadzer
+def obrisi_zaposlenog(sifra):
+    z = db.get_or_404(Zaposleni, sifra)
+    if z.sifra_zaposlenog == session["sifra_zaposlenog"]:
+        flash("Ne možete da obrišete sami sebe.", "greska")
+    elif z.qr_kodovi or z.odluke or z.isporuke:
+        # PR12
+        flash(f"{z.ime} {z.prezime} ima zabeležene radnje i ne može da se obriše.", "greska")
+    else:
+        db.session.delete(z)
+        db.session.commit()
+        flash(f"Zaposleni {z.ime} {z.prezime} je obrisan.", "uspeh")
+    return redirect(url_for("zaposleni"))
+
+
 if __name__ == "__main__":
     app.run(debug=True)
