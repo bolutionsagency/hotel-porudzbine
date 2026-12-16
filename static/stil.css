@@ -485,6 +485,30 @@ button.sporedno:hover {
     border-color: var(--greska);
 }
 
+.polje-lozinka input {
+    padding-right: 52px;
+}
+
+.polje .prikazi-lozinku {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+}
+
+.prikazi-lozinku .oko-zatvoreno,
+.prikazi-lozinku.ukljuceno .oko-otvoreno {
+    display: none;
+}
+
+.prikazi-lozinku.ukljuceno .oko-zatvoreno {
+    display: grid;
+}
+
+.prikazi-lozinku span {
+    display: grid;
+}
+
 .dugmad {
     display: grid;
     grid-template-columns: 1fr 1fr;

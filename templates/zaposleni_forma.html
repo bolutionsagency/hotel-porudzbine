@@ -34,10 +34,11 @@
             <label for="uloga">Uloga</label>
         </div>
     </div>
-    <div class="polje">
+    <div class="polje polje-lozinka">
         <input id="lozinka" name="lozinka" type="password" placeholder=" " autocomplete="new-password"
-               {% if not z %}required{% endif %}>
+               autocapitalize="none" spellcheck="false" {% if not z %}required{% endif %}>
         <label for="lozinka">{% if z %}Nova lozinka{% else %}Lozinka{% endif %}</label>
+        {% include "dugme_lozinka.html" %}
     </div>
     <div class="dugmad">
         <a class="dugme sporedno" href="{{ url_for('zaposleni') }}">Odustani</a>

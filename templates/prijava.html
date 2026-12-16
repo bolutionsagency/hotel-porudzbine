@@ -26,10 +26,12 @@
                            {% if "korisnicko_ime" in neispravno %}class="neispravno"{% endif %} autofocus>
                     <label for="korisnicko_ime">Korisničko ime</label>
                 </div>
-                <div class="polje polje-prijava">
+                <div class="polje polje-prijava polje-lozinka">
                     <input id="lozinka" name="lozinka" type="password" placeholder=" " autocomplete="current-password"
+                           autocapitalize="none" spellcheck="false"
                            {% if "lozinka" in neispravno %}class="neispravno"{% endif %}>
                     <label for="lozinka">Lozinka</label>
+                    {% include "dugme_lozinka.html" %}
                 </div>
                 {% if greska %}
                 <p class="greska-linija" role="alert">{{ ikona("upozorenje", 15) }} {{ greska }}</p>

@@ -1,0 +1,6 @@
+{% from "ikone.html" import ikona %}
+<button type="button" class="ikona-dugme prikazi-lozinku" onclick="prikaziLozinku(this)"
+        title="Prikaži lozinku" aria-label="Prikaži lozinku" aria-pressed="false">
+    <span class="oko-otvoreno">{{ ikona("oko") }}</span>
+    <span class="oko-zatvoreno">{{ ikona("oko-precrtano") }}</span>
+</button>
