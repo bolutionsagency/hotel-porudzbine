@@ -19,9 +19,16 @@ db.init_app(app)
 def prijava_obavezna(funkcija):
     @wraps(funkcija)
     def provera(*args, **kwargs):
-        if "sifra_zaposlenog" not in session:
+        zaposleni = None
+        if "sifra_zaposlenog" in session:
+            zaposleni = db.session.get(Zaposleni, session["sifra_zaposlenog"])
+        # PR12: deaktiviran zaposleni gubi pristup i ako je već bio prijavljen
+        if zaposleni is None or not zaposleni.aktivan:
+            session.clear()
             flash("Prvo se prijavite.", "greska")
             return redirect(url_for("prijava"))
+        # uloga se čita iz baze, jer je menadžer u međuvremenu može promeniti
+        session["uloga"] = zaposleni.uloga
         return funkcija(*args, **kwargs)
     return provera
 
@@ -59,6 +66,9 @@ def prijava():
     zaposleni = Zaposleni.query.filter_by(korisnicko_ime=korisnicko_ime).first()
     if zaposleni is None or not check_password_hash(zaposleni.lozinka, lozinka):
         flash("Pogrešno korisničko ime ili lozinka.", "greska")
+        return render_template("prijava.html", korisnicko_ime=korisnicko_ime)
+    if not zaposleni.aktivan:
+        flash("Ovaj nalog je deaktiviran.", "greska")
         return render_template("prijava.html", korisnicko_ime=korisnicko_ime)
 
     session.clear()
@@ -151,11 +161,29 @@ def obrisi_zaposlenog(sifra):
         flash("Ne možete da obrišete sami sebe.", "greska")
     elif z.qr_kodovi or z.odluke or z.isporuke:
         # PR12
-        flash(f"{z.ime} {z.prezime} ima zabeležene radnje i ne može da se obriše.", "greska")
+        flash(f"{z.ime} {z.prezime} ima zabeležene radnje i ne može da se obriše, može samo da se deaktivira.",
+              "greska")
     else:
         db.session.delete(z)
         db.session.commit()
         flash(f"Zaposleni {z.ime} {z.prezime} je obrisan.", "uspeh")
+    return redirect(url_for("zaposleni"))
+
+
+@app.route("/zaposleni/<int:sifra>/aktivnost", methods=["POST"])
+@prijava_obavezna
+@samo_menadzer
+def promeni_aktivnost_zaposlenog(sifra):
+    z = db.get_or_404(Zaposleni, sifra)
+    if z.sifra_zaposlenog == session["sifra_zaposlenog"]:
+        flash("Ne možete sami sebe da deaktivirate.", "greska")
+        return redirect(url_for("zaposleni"))
+    z.aktivan = not z.aktivan
+    db.session.commit()
+    if z.aktivan:
+        flash(f"{z.ime} {z.prezime} je ponovo aktivan.", "uspeh")
+    else:
+        flash(f"{z.ime} {z.prezime} je deaktiviran i više ne može da se prijavi.", "uspeh")
     return redirect(url_for("zaposleni"))
 
 

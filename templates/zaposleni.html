@@ -11,16 +11,21 @@
         <th>Ime i prezime</th>
         <th>Korisničko ime</th>
         <th>Uloga</th>
+        <th>Nalog</th>
         <th></th>
     </tr>
     {% for z in zaposleni %}
-    <tr>
+    <tr {% if not z.aktivan %}class="neaktivan"{% endif %}>
         <td>{{ z.ime }} {{ z.prezime }}</td>
         <td>{{ z.korisnicko_ime }}</td>
         <td>{{ z.uloga }}</td>
+        <td>{% if z.aktivan %}Aktivan{% else %}Deaktiviran{% endif %}</td>
         <td class="akcije">
             <a href="{{ url_for('zaposleni_forma', sifra=z.sifra_zaposlenog) }}">Izmeni</a>
             {% if z.sifra_zaposlenog != session.sifra_zaposlenog %}
+            <form method="post" action="{{ url_for('promeni_aktivnost_zaposlenog', sifra=z.sifra_zaposlenog) }}">
+                <button type="submit">{% if z.aktivan %}Deaktiviraj{% else %}Aktiviraj{% endif %}</button>
+            </form>
             <form method="post" action="{{ url_for('obrisi_zaposlenog', sifra=z.sifra_zaposlenog) }}"
                   onsubmit="return confirm('Da li sigurno želite da obrišete ovog zaposlenog?');">
                 <button type="submit" class="opasno">Obriši</button>
@@ -30,4 +35,5 @@
     </tr>
     {% endfor %}
 </table>
+<p>Zaposleni koji je izdao QR kod, doneo odluku o porudžbini ili potvrdio isporuku ne briše se, nego se deaktivira.</p>
 {% endblock %}
