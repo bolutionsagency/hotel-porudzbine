@@ -2,9 +2,9 @@ import os
 from functools import wraps
 
 from flask import Flask, render_template, request, redirect, url_for, flash, session
-from werkzeug.security import check_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 
-from models import db, Zaposleni
+from models import db, Zaposleni, MENADZER, RECEPCIONER
 
 # folder instance je uvek pored app.py, iz kog god foldera da se aplikacija pokrene
 FOLDER_APLIKACIJE = os.path.dirname(os.path.abspath(__file__))
@@ -22,6 +22,17 @@ def prijava_obavezna(funkcija):
         if "sifra_zaposlenog" not in session:
             flash("Prvo se prijavite.", "greska")
             return redirect(url_for("prijava"))
+        return funkcija(*args, **kwargs)
+    return provera
+
+
+# PR8: zaposlene, ponudu, sobe i statistiku vodi menadžer
+def samo_menadzer(funkcija):
+    @wraps(funkcija)
+    def provera(*args, **kwargs):
+        if session.get("uloga") != MENADZER:
+            flash("Ovu stranicu može da otvori samo menadžer.", "greska")
+            return redirect(url_for("pocetna"))
         return funkcija(*args, **kwargs)
     return provera
 
@@ -62,6 +73,56 @@ def odjava():
     session.clear()
     flash("Odjavili ste se.", "uspeh")
     return redirect(url_for("prijava"))
+
+
+@app.route("/zaposleni")
+@prijava_obavezna
+@samo_menadzer
+def zaposleni():
+    lista = Zaposleni.query.order_by(Zaposleni.prezime, Zaposleni.ime).all()
+    return render_template("zaposleni.html", zaposleni=lista)
+
+
+@app.route("/zaposleni/novi", methods=["GET", "POST"])
+@prijava_obavezna
+@samo_menadzer
+def zaposleni_forma():
+    if request.method == "GET":
+        return render_template("zaposleni_forma.html", podaci={"uloga": RECEPCIONER})
+
+    ime = request.form.get("ime", "").strip()
+    prezime = request.form.get("prezime", "").strip()
+    korisnicko_ime = request.form.get("korisnicko_ime", "").strip()
+    lozinka = request.form.get("lozinka", "")
+    uloga = request.form.get("uloga", "")
+
+    greske = []
+    if not ime or not prezime:
+        greske.append("Ime i prezime su obavezni.")
+    elif len(ime) > 50 or len(prezime) > 50:
+        greske.append("Ime i prezime mogu imati najviše 50 znakova.")
+    if not korisnicko_ime:
+        greske.append("Korisničko ime je obavezno.")
+    elif len(korisnicko_ime) > 30 or " " in korisnicko_ime:
+        greske.append("Korisničko ime može imati najviše 30 znakova i ne sme imati razmak.")
+    elif Zaposleni.query.filter_by(korisnicko_ime=korisnicko_ime).first():
+        greske.append(f"Korisničko ime „{korisnicko_ime}“ je zauzeto.")
+    if len(lozinka) < 6:
+        greske.append("Lozinka mora imati bar 6 znakova.")
+    if uloga not in (MENADZER, RECEPCIONER):
+        greske.append("Izaberite ulogu.")
+
+    if greske:
+        for greska in greske:
+            flash(greska, "greska")
+        return render_template("zaposleni_forma.html", podaci=request.form)
+
+    novi = Zaposleni(ime=ime, prezime=prezime, korisnicko_ime=korisnicko_ime,
+                     lozinka=generate_password_hash(lozinka), uloga=uloga)
+    db.session.add(novi)
+    db.session.commit()
+    flash(f"Zaposleni {ime} {prezime} je dodat.", "uspeh")
+    return redirect(url_for("zaposleni"))
 
 
 if __name__ == "__main__":

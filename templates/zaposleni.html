@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block naslov %}Zaposleni{% endblock %}
+
+{% block sadrzaj %}
+<h1>Zaposleni</h1>
+<p><a class="dugme" href="{{ url_for('zaposleni_forma') }}">Novi zaposleni</a></p>
+
+<table>
+    <tr>
+        <th>Ime i prezime</th>
+        <th>Korisničko ime</th>
+        <th>Uloga</th>
+    </tr>
+    {% for z in zaposleni %}
+    <tr>
+        <td>{{ z.ime }} {{ z.prezime }}</td>
+        <td>{{ z.korisnicko_ime }}</td>
+        <td>{{ z.uloga }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

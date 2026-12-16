@@ -10,6 +10,11 @@
     <header>
         <a class="logo" href="{{ url_for('pocetna') }}">Porudžbine gostiju</a>
         {% if session.sifra_zaposlenog %}
+        <nav>
+            {% if session.uloga == "Menadžer" %}
+            <a href="{{ url_for('zaposleni') }}">Zaposleni</a>
+            {% endif %}
+        </nav>
         <div class="korisnik">
             {{ session.ime }} ({{ session.uloga }})
             <a href="{{ url_for('odjava') }}">Odjava</a>

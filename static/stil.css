@@ -111,3 +111,25 @@ button:hover,
 .dugme:hover {
     background: #174a6d;
 }
+
+header nav {
+    display: flex;
+    gap: 16px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+}
+
+th,
+td {
+    padding: 8px 10px;
+    border: 1px solid #d5d8dc;
+    text-align: left;
+}
+
+th {
+    background: #e8ebee;
+}
