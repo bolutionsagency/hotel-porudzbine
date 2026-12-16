@@ -53,10 +53,10 @@ with app.app_context():
                        lozinka=generate_password_hash("recepcija123"), uloga=RECEPCIONER)
     db.session.add_all([menadzer, stefan, jelena])
 
-    hrana = Kategorija(naziv="Hrana")
-    pice = Kategorija(naziv="Piće")
-    usluge = Kategorija(naziv="Usluge u sobi")
-    prevoz = Kategorija(naziv="Prevoz")
+    hrana = Kategorija(naziv="Hrana", ikona="hrana")
+    pice = Kategorija(naziv="Piće", ikona="pice")
+    usluge = Kategorija(naziv="Usluge u sobi", ikona="usluge")
+    prevoz = Kategorija(naziv="Prevoz", ikona="prevoz")
 
     dorucak = Stavka(naziv="Doručak u sobi", opis="Omlet, sir, šunka, hleb, puter i džem", cena=950, kategorija=hrana)
     pljeskavica = Stavka(naziv="Pljeskavica sa pomfritom", opis="Pljeskavica 250 g, pomfrit i salata", cena=1100,

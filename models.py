@@ -10,6 +10,15 @@ db = SQLAlchemy()
 MENADZER = "Menadžer"
 RECEPCIONER = "Recepcioner"
 
+IKONE_KATEGORIJA = {
+    "hrana": "Hrana",
+    "pice": "Piće",
+    "usluge": "Usluge",
+    "prevoz": "Prevoz",
+    "spa": "Opuštanje",
+    "ostalo": "Ostalo",
+}
+
 # šifre iz tabele Status
 NA_CEKANJU = 1
 PRIHVACENA = 2
@@ -49,6 +58,7 @@ class Kategorija(db.Model):
 
     sifra_kategorije = db.Column(db.Integer, primary_key=True)
     naziv = db.Column(db.String(50), nullable=False, unique=True)
+    ikona = db.Column(db.String(20), nullable=False, default="ostalo")
 
 
 class Stavka(db.Model):

@@ -35,9 +35,10 @@ ne čuva, nego se računa iz porudžbina.
 
 Primarni ključ je podvučen, a strani ključ je označen sa FK.
 
-Kategorija(<u>sifra_kategorije</u>, naziv)
+Kategorija(<u>sifra_kategorije</u>, naziv, ikona)
 - sifra_kategorije INT, primarni ključ, automatski broj
 - naziv VARCHAR(50), obavezno, ne ponavlja se
+- ikona VARCHAR(20), obavezno, jedna od ikona koje aplikacija nudi (hrana, pice, usluge, prevoz, spa, ostalo)
 
 Stavka(<u>sifra_stavke</u>, naziv, opis, cena, slika, aktivna, sifra_kategorije FK)
 - sifra_stavke INT, primarni ključ, automatski broj
