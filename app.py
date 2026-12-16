@@ -4,7 +4,7 @@ from functools import wraps
 from flask import Flask, render_template, request, redirect, url_for, flash, session
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from models import db, Zaposleni, MENADZER, RECEPCIONER
+from models import db, Zaposleni, Kategorija, MENADZER, RECEPCIONER, IKONE_KATEGORIJA
 
 # folder instance je uvek pored app.py, iz kog god foldera da se aplikacija pokrene
 FOLDER_APLIKACIJE = os.path.dirname(os.path.abspath(__file__))
@@ -42,6 +42,15 @@ def samo_menadzer(funkcija):
             return redirect(url_for("pocetna"))
         return funkcija(*args, **kwargs)
     return provera
+
+
+@app.template_filter("stavki")
+def broj_stavki(broj):
+    if broj % 10 == 1 and broj % 100 != 11:
+        return f"{broj} stavka"
+    if broj % 10 in (2, 3, 4) and broj % 100 not in (12, 13, 14):
+        return f"{broj} stavke"
+    return f"{broj} stavki"
 
 
 @app.route("/")
@@ -197,6 +206,72 @@ def promeni_aktivnost_zaposlenog(sifra):
     else:
         flash(f"{z.ime} {z.prezime} je deaktiviran i više ne može da se prijavi.", "uspeh")
     return redirect(url_for("zaposleni"))
+
+
+@app.route("/kategorije")
+@prijava_obavezna
+@samo_menadzer
+def kategorije():
+    lista = Kategorija.query.order_by(Kategorija.naziv).all()
+    return render_template("kategorije.html", kategorije=lista)
+
+
+@app.route("/kategorije/nova", methods=["GET", "POST"])
+@app.route("/kategorije/<int:sifra>/izmena", methods=["GET", "POST"])
+@prijava_obavezna
+@samo_menadzer
+def kategorija_forma(sifra=None):
+    kategorija = None
+    if sifra is not None:
+        kategorija = db.get_or_404(Kategorija, sifra)
+
+    if request.method == "GET":
+        naziv = kategorija.naziv if kategorija else ""
+        ikona = kategorija.ikona if kategorija else "ostalo"
+        return render_template("kategorija_forma.html", kategorija=kategorija, naziv=naziv, izabrana_ikona=ikona,
+                               ikone=IKONE_KATEGORIJA)
+
+    naziv = request.form.get("naziv", "").strip()
+    ikona = request.form.get("ikona", "")
+    greska = None
+    if not naziv:
+        greska = "Unesite naziv kategorije."
+    elif len(naziv) > 50:
+        greska = "Naziv kategorije može imati najviše 50 znakova."
+    else:
+        ista = Kategorija.query.filter_by(naziv=naziv).first()
+        if ista is not None and ista is not kategorija:
+            greska = f"Kategorija „{naziv}“ već postoji."
+    if not greska and ikona not in IKONE_KATEGORIJA:
+        greska = "Izaberite ikonu."
+
+    if greska:
+        flash(greska, "greska")
+        return render_template("kategorija_forma.html", kategorija=kategorija, naziv=naziv, izabrana_ikona=ikona,
+                               ikone=IKONE_KATEGORIJA)
+
+    if kategorija is None:
+        kategorija = Kategorija()
+        db.session.add(kategorija)
+    kategorija.naziv = naziv
+    kategorija.ikona = ikona
+    db.session.commit()
+    flash(f"Kategorija „{naziv}“ je sačuvana.", "uspeh")
+    return redirect(url_for("kategorije"))
+
+
+@app.route("/kategorije/<int:sifra>/brisanje", methods=["POST"])
+@prijava_obavezna
+@samo_menadzer
+def obrisi_kategoriju(sifra):
+    kategorija = db.get_or_404(Kategorija, sifra)
+    if kategorija.stavke:
+        flash(f"Kategorija „{kategorija.naziv}“ ima stavke i ne može da se obriše.", "greska")
+        return redirect(url_for("kategorije"))
+    db.session.delete(kategorija)
+    db.session.commit()
+    flash(f"Kategorija „{kategorija.naziv}“ je obrisana.", "uspeh")
+    return redirect(url_for("kategorije"))
 
 
 if __name__ == "__main__":

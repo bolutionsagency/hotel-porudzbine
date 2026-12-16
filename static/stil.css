@@ -711,6 +711,10 @@ main.prijava {
     .red-polja {
         grid-template-columns: 1fr;
     }
+
+    .izbor-ikone {
+        grid-template-columns: repeat(3, 1fr);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -718,4 +722,126 @@ main.prijava {
         animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
     }
+}
+
+.kockice {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+}
+
+.kockica {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px;
+    border: 1px solid var(--linija);
+    border-radius: var(--zaobljenje-okvir);
+    background: var(--povrsina);
+    transition: border-color 150ms;
+}
+
+.kockica:hover {
+    border-color: #c9d6d8;
+}
+
+.kockica-ikona {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--zaobljenje-okvir);
+    background: var(--brend-svetla);
+    color: var(--brend);
+}
+
+.kockica-tekst {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.35;
+}
+
+.kockica-tekst strong {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.kockica-tekst span {
+    color: var(--tekst-slabiji);
+    font-size: 13px;
+}
+
+.kockica-akcije {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+}
+
+.prazno {
+    color: var(--tekst-slabiji);
+}
+
+.izbor-ikone {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    margin: 4px 0 0;
+    padding: 0;
+    border: none;
+}
+
+.izbor-ikone legend {
+    margin-bottom: 8px;
+    color: var(--tekst-slabiji);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.izbor-ikone label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+}
+
+.izbor-ikone input {
+    position: absolute;
+    opacity: 0;
+}
+
+.izbor-ikone span {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 52px;
+    border: 1px solid var(--linija);
+    border-radius: var(--zaobljenje-kontrola);
+    color: var(--tekst-slabiji);
+    transition: border-color 150ms, background-color 150ms, color 150ms;
+}
+
+.izbor-ikone label:hover span {
+    border-color: #c9d6d8;
+    color: var(--tekst);
+}
+
+.izbor-ikone input:checked + span {
+    border-color: var(--brend);
+    background: var(--brend-svetla);
+    color: var(--brend);
+}
+
+.izbor-ikone input:focus-visible + span {
+    outline: 2px solid var(--brend);
+    outline-offset: 2px;
+}
+
+.izbor-ikone small {
+    color: var(--tekst-slabiji);
+    font-size: 11px;
 }

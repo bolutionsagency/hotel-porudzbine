@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "ikone.html" import ikona %}
+
+{% block naslov %}Kategorije{% endblock %}
+
+{% block sadrzaj %}
+<div class="zaglavlje-strane">
+    <h1>Kategorije</h1>
+    <a class="dodaj" href="{{ url_for('kategorija_forma') }}" title="Nova kategorija" aria-label="Nova kategorija">{{ ikona("plus") }}</a>
+</div>
+
+<div class="kockice">
+    {% for k in kategorije %}
+    <div class="kockica">
+        <span class="kockica-ikona">{{ ikona(k.ikona, 22) }}</span>
+        <div class="kockica-tekst">
+            <strong>{{ k.naziv }}</strong>
+            <span>{{ k.stavke|length|stavki }}</span>
+        </div>
+        <div class="kockica-akcije">
+            <a class="ikona-dugme" href="{{ url_for('kategorija_forma', sifra=k.sifra_kategorije) }}"
+               title="Izmeni" aria-label="Izmeni">{{ ikona("olovka") }}</a>
+            <form method="post" action="{{ url_for('obrisi_kategoriju', sifra=k.sifra_kategorije) }}"
+                  onsubmit="return confirm('Obrisati kategoriju {{ k.naziv }}?');">
+                <button type="submit" class="ikona-dugme opasno" title="Obriši" aria-label="Obriši">{{ ikona("kanta") }}</button>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <p class="prazno">Još nema kategorija.</p>
+    {% endfor %}
+</div>
+{% endblock %}

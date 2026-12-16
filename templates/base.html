@@ -15,6 +15,10 @@
             <a class="logo" href="{{ url_for('pocetna') }}"><span class="logo-znak">P</span>Porudžbine gostiju</a>
             <nav>
                 {% if session.uloga == "Menadžer" %}
+                <a href="{{ url_for('kategorije') }}"
+                   {% if request.endpoint in ("kategorije", "kategorija_forma") %}class="aktivan"{% endif %}>
+                    {{ ikona("kategorije") }} Kategorije
+                </a>
                 <a href="{{ url_for('zaposleni') }}"
                    {% if request.endpoint in ("zaposleni", "zaposleni_forma") %}class="aktivan"{% endif %}>
                     {{ ikona("zaposleni") }} Zaposleni

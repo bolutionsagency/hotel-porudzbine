@@ -3,6 +3,20 @@
      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     {% if ime == "zaposleni" %}
     <circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>
+    {% elif ime == "kategorije" %}
+    <path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v4H4zM14 15h6v4h-6z"/>
+    {% elif ime == "hrana" %}
+    <path d="M5 3v6a3 3 0 0 0 6 0V3"/><path d="M8 3v18"/><path d="M19 21V3c-2.2 1.2-4 3.6-4 7v4h4"/>
+    {% elif ime == "pice" %}
+    <path d="M5 8h12v5a6 6 0 0 1-12 0V8Z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M9 3v2M13 3v2"/>
+    {% elif ime == "usluge" %}
+    <path d="M3 18h18"/><path d="M5 18a7 7 0 0 1 14 0"/><path d="M12 11V8"/><path d="M10 8h4"/>
+    {% elif ime == "prevoz" %}
+    <path d="M5 17h14v-5l-2-5H7l-2 5v5Z"/><path d="M5 12h14"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/>
+    {% elif ime == "spa" %}
+    <path d="M5 19c0-8 5-14 14-14 0 9-6 14-14 14Z"/><path d="m5 19 8-8"/>
+    {% elif ime == "ostalo" %}
+    <path d="M3 12V4h8l9 9-8 8-9-9Z"/><circle cx="7.5" cy="7.5" r="1.5"/>
     {% elif ime == "plus" %}
     <path d="M12 5v14M5 12h14"/>
     {% elif ime == "olovka" %}
