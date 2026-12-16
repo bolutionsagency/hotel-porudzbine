@@ -34,3 +34,14 @@ modelu iz `docs/`. Skripta `pocetni_podaci.py` briše postojeće tabele, pravi i
 probne podatke: četiri statusa, tri zaposlena, četiri kategorije sa 15 stavki, šest soba sa QR kodovima
 i devet porudžbina u različitim statusima. Skripta može da se pokrene ponovo kad god bazu treba vratiti
 na početno stanje.
+
+## Probni nalozi
+
+| Korisničko ime | Lozinka | Uloga |
+|---|---|---|
+| menadzer | menadzer123 | Menadžer |
+| recepcija1 | recepcija123 | Recepcioner |
+| recepcija2 | recepcija123 | Recepcioner |
+
+Ključ za sesiju se čita iz promenljive okruženja `SECRET_KEY`. Ako ona nije zadata, koristi se lokalni
+ključ iz `app.py`.

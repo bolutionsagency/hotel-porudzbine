@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block naslov %}Prijava{% endblock %}
+
+{% block sadrzaj %}
+<h1>Prijava zaposlenih</h1>
+<form method="post" class="forma">
+    <label>Korisničko ime
+        <input type="text" name="korisnicko_ime" value="{{ korisnicko_ime }}" required autofocus>
+    </label>
+    <label>Lozinka
+        <input type="password" name="lozinka" required>
+    </label>
+    <button type="submit">Prijavi se</button>
+</form>
+{% endblock %}

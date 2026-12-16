@@ -11,15 +11,35 @@ body {
     background: #f4f4f2;
 }
 
+a {
+    color: #1f5f8b;
+}
+
 header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 24px;
     padding: 14px 24px;
     background: #24343f;
+    color: #fff;
+}
+
+header a {
+    color: #fff;
 }
 
 header .logo {
-    color: #fff;
     font-weight: bold;
     text-decoration: none;
+}
+
+header .korisnik {
+    margin-left: auto;
+}
+
+header .korisnik a {
+    margin-left: 10px;
 }
 
 main {
@@ -31,4 +51,63 @@ main {
 h1 {
     margin-top: 0;
     font-size: 26px;
+}
+
+.poruka {
+    padding: 10px 14px;
+    border: 1px solid;
+    border-radius: 4px;
+}
+
+.poruka.uspeh {
+    background: #e7f4ea;
+    border-color: #9bcda6;
+    color: #1d5a2c;
+}
+
+.poruka.greska {
+    background: #fbeceb;
+    border-color: #eba59d;
+    color: #8a2014;
+}
+
+.forma {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 420px;
+}
+
+.forma label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-weight: bold;
+}
+
+.forma input,
+.forma select {
+    padding: 8px;
+    border: 1px solid #b9bec4;
+    border-radius: 4px;
+    font: inherit;
+    font-weight: normal;
+}
+
+button,
+.dugme {
+    display: inline-block;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 4px;
+    background: #1f5f8b;
+    color: #fff;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+button:hover,
+.dugme:hover {
+    background: #174a6d;
 }

@@ -9,8 +9,17 @@
 <body>
     <header>
         <a class="logo" href="{{ url_for('pocetna') }}">Porudžbine gostiju</a>
+        {% if session.sifra_zaposlenog %}
+        <div class="korisnik">
+            {{ session.ime }} ({{ session.uloga }})
+            <a href="{{ url_for('odjava') }}">Odjava</a>
+        </div>
+        {% endif %}
     </header>
     <main>
+        {% for vrsta, poruka in get_flashed_messages(with_categories=true) %}
+        <p class="poruka {{ vrsta }}">{{ poruka }}</p>
+        {% endfor %}
         {% block sadrzaj %}{% endblock %}
     </main>
 </body>

@@ -1,8 +1,6 @@
 {% extends "base.html" %}
 
 {% block sadrzaj %}
-<h1>Porudžbine gostiju hotela</h1>
-<p>Gost skenira QR kod u sobi, pregleda ponudu hotela i šalje porudžbinu.
-Recepcija porudžbinu prihvata uz vreme čekanja ili je odbija uz razlog i potvrđuje isporuku.
-Menadžer vodi ponudu, sobe i zaposlene i prati statistiku porudžbina.</p>
+<h1>Dobro došli, {{ session.ime }}</h1>
+<p>Prijavljeni ste kao {{ session.uloga|lower }}.</p>
 {% endblock %}
