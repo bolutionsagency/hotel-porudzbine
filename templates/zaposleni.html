@@ -11,12 +11,16 @@
         <th>Ime i prezime</th>
         <th>Korisničko ime</th>
         <th>Uloga</th>
+        <th></th>
     </tr>
     {% for z in zaposleni %}
     <tr>
         <td>{{ z.ime }} {{ z.prezime }}</td>
         <td>{{ z.korisnicko_ime }}</td>
         <td>{{ z.uloga }}</td>
+        <td class="akcije">
+            <a href="{{ url_for('zaposleni_forma', sifra=z.sifra_zaposlenog) }}">Izmeni</a>
+        </td>
     </tr>
     {% endfor %}
 </table>

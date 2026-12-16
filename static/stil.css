@@ -133,3 +133,13 @@ td {
 th {
     background: #e8ebee;
 }
+
+td.akcije {
+    white-space: nowrap;
+}
+
+td.akcije a,
+td.akcije form {
+    display: inline-block;
+    margin-right: 8px;
+}

@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 
-{% block naslov %}Novi zaposleni{% endblock %}
+{% block naslov %}{% if z %}Izmena zaposlenog{% else %}Novi zaposleni{% endif %}{% endblock %}
 
 {% block sadrzaj %}
 <p><a href="{{ url_for('zaposleni') }}">Nazad na zaposlene</a></p>
-<h1>Novi zaposleni</h1>
+<h1>{% if z %}Izmena zaposlenog{% else %}Novi zaposleni{% endif %}</h1>
 
 <form method="post" class="forma">
     <label>Ime
@@ -16,8 +16,9 @@
     <label>Korisničko ime
         <input type="text" name="korisnicko_ime" maxlength="30" value="{{ podaci.korisnicko_ime or '' }}" required>
     </label>
-    <label>Lozinka, bar 6 znakova
-        <input type="password" name="lozinka" required>
+    <label>
+        {% if z %}Nova lozinka, prazno ako se ne menja{% else %}Lozinka, bar 6 znakova{% endif %}
+        <input type="password" name="lozinka" {% if not z %}required{% endif %}>
     </label>
     <label>Uloga
         <select name="uloga">

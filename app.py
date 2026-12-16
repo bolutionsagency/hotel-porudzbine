@@ -84,11 +84,17 @@ def zaposleni():
 
 
 @app.route("/zaposleni/novi", methods=["GET", "POST"])
+@app.route("/zaposleni/<int:sifra>/izmena", methods=["GET", "POST"])
 @prijava_obavezna
 @samo_menadzer
-def zaposleni_forma():
+def zaposleni_forma(sifra=None):
+    z = None
+    if sifra is not None:
+        z = db.get_or_404(Zaposleni, sifra)
+
     if request.method == "GET":
-        return render_template("zaposleni_forma.html", podaci={"uloga": RECEPCIONER})
+        podaci = z if z else {"uloga": RECEPCIONER}
+        return render_template("zaposleni_forma.html", z=z, podaci=podaci)
 
     ime = request.form.get("ime", "").strip()
     prezime = request.form.get("prezime", "").strip()
@@ -105,23 +111,34 @@ def zaposleni_forma():
         greske.append("Korisničko ime je obavezno.")
     elif len(korisnicko_ime) > 30 or " " in korisnicko_ime:
         greske.append("Korisničko ime može imati najviše 30 znakova i ne sme imati razmak.")
-    elif Zaposleni.query.filter_by(korisnicko_ime=korisnicko_ime).first():
-        greske.append(f"Korisničko ime „{korisnicko_ime}“ je zauzeto.")
-    if len(lozinka) < 6:
+    else:
+        isti = Zaposleni.query.filter_by(korisnicko_ime=korisnicko_ime).first()
+        if isti is not None and isti is not z:
+            greske.append(f"Korisničko ime „{korisnicko_ime}“ je zauzeto.")
+    # pri izmeni prazna lozinka znači da se lozinka ne menja
+    if (z is None or lozinka) and len(lozinka) < 6:
         greske.append("Lozinka mora imati bar 6 znakova.")
     if uloga not in (MENADZER, RECEPCIONER):
         greske.append("Izaberite ulogu.")
+    elif z is not None and z.sifra_zaposlenog == session["sifra_zaposlenog"] and uloga != z.uloga:
+        greske.append("Ne možete sami sebi da promenite ulogu.")
 
     if greske:
         for greska in greske:
             flash(greska, "greska")
-        return render_template("zaposleni_forma.html", podaci=request.form)
+        return render_template("zaposleni_forma.html", z=z, podaci=request.form)
 
-    novi = Zaposleni(ime=ime, prezime=prezime, korisnicko_ime=korisnicko_ime,
-                     lozinka=generate_password_hash(lozinka), uloga=uloga)
-    db.session.add(novi)
+    if z is None:
+        z = Zaposleni()
+        db.session.add(z)
+    z.ime = ime
+    z.prezime = prezime
+    z.korisnicko_ime = korisnicko_ime
+    z.uloga = uloga
+    if lozinka:
+        z.lozinka = generate_password_hash(lozinka)
     db.session.commit()
-    flash(f"Zaposleni {ime} {prezime} je dodat.", "uspeh")
+    flash(f"Zaposleni {ime} {prezime} je sačuvan.", "uspeh")
     return redirect(url_for("zaposleni"))
 
 
