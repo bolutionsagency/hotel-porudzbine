@@ -28,7 +28,31 @@ function otvoriStavku(izvor) {
     forma.naziv.focus();
 }
 
+function promeniPrekidac(dogadjaj) {
+    dogadjaj.preventDefault();
+    const forma = dogadjaj.target;
+    const dugme = forma.querySelector(".prekidac");
+    fetch(forma.action, { method: "POST", headers: { "X-Requested-With": "fetch" } })
+        .then(function (odgovor) {
+            if (!odgovor.ok) {
+                throw new Error();
+            }
+            return odgovor.json();
+        })
+        .then(function (podaci) {
+            dugme.setAttribute("aria-checked", podaci.aktivna);
+            forma.querySelector(".prekidac-tekst").textContent = podaci.aktivna ? "U ponudi" : "Isključena";
+            forma.closest("tr").classList.toggle("neaktivan", !podaci.aktivna);
+        })
+        .catch(function () {
+            forma.submit();
+        });
+}
+
 document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".forma-prekidac").forEach(function (forma) {
+        forma.addEventListener("submit", promeniPrekidac);
+    });
     document.querySelectorAll(".zona-slike").forEach(pripremiZonuSlike);
     document.querySelectorAll("dialog.prozor").forEach(function (prozor) {
         prozor.addEventListener("click", function (dogadjaj) {

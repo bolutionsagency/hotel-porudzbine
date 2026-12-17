@@ -2,7 +2,7 @@ import os
 import secrets
 from functools import wraps
 
-from flask import Flask, render_template, request, redirect, url_for, flash, session
+from flask import Flask, render_template, request, redirect, url_for, flash, session, jsonify
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 
@@ -343,10 +343,9 @@ def promeni_aktivnost_stavke(sifra):
     stavka = db.get_or_404(Stavka, sifra)
     stavka.aktivna = not stavka.aktivna
     db.session.commit()
-    if stavka.aktivna:
-        flash(f"Stavka „{stavka.naziv}“ je ponovo u ponudi.", "uspeh")
-    else:
-        flash(f"Stavka „{stavka.naziv}“ je isključena iz ponude i gost je više ne vidi.", "uspeh")
+    # prekidač šalje zahtev iz skripte i dobija samo novo stanje, bez ponovnog učitavanja strane
+    if request.headers.get("X-Requested-With") == "fetch":
+        return jsonify(aktivna=stavka.aktivna)
     return redirect(url_for("kategorija", sifra=stavka.sifra_kategorije))
 
 

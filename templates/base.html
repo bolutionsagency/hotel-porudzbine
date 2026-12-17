@@ -35,12 +35,14 @@
             </div>
         </aside>
         <main class="sadrzaj">
-            {% for vrsta, poruka in get_flashed_messages(with_categories=true) %}
-            <p class="poruka {{ vrsta }}">
-                {% if vrsta == "greska" %}{{ ikona("upozorenje", 16) }}{% else %}{{ ikona("kvacica", 16) }}{% endif %}
-                {{ poruka }}
-            </p>
-            {% endfor %}
+            <div class="obavestenja">
+                {% for vrsta, poruka in get_flashed_messages(with_categories=true) %}
+                <p class="poruka {{ vrsta }}" role="status" onclick="this.remove()">
+                    {% if vrsta == "greska" %}{{ ikona("upozorenje", 16) }}{% else %}{{ ikona("kvacica", 16) }}{% endif %}
+                    {{ poruka }}
+                </p>
+                {% endfor %}
+            </div>
             {% block sadrzaj %}{% endblock %}
         </main>
     </div>

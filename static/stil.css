@@ -256,23 +256,49 @@ svg {
     color: var(--tekst);
 }
 
+.obavestenja {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 380px;
+}
+
 .poruka {
     display: flex;
     align-items: center;
     gap: 8px;
-    margin: 0 0 20px;
-    padding: 12px 14px;
+    margin: 0;
+    padding: 12px 16px;
+    border: 1px solid var(--linija);
     border-radius: var(--zaobljenje-kontrola);
-}
-
-.poruka.uspeh {
-    background: var(--uspeh-svetla);
-    color: var(--uspeh);
+    background: var(--povrsina);
+    box-shadow: 0 8px 30px -8px rgba(14, 27, 29, 0.25), 0 2px 8px -2px rgba(14, 27, 29, 0.12);
+    cursor: pointer;
+    animation: uspon 220ms ease both, nestani 300ms ease 4s forwards;
 }
 
 .poruka.greska {
-    background: var(--greska-svetla);
+    animation: uspon 220ms ease both, nestani 300ms ease 7s forwards;
+}
+
+.poruka.uspeh svg {
+    color: var(--uspeh);
+}
+
+.poruka.greska svg {
     color: var(--greska);
+}
+
+@keyframes nestani {
+    to {
+        opacity: 0;
+        transform: translateY(8px);
+        visibility: hidden;
+    }
 }
 
 button,
@@ -1060,3 +1086,50 @@ main.prijava {
 }
 
 
+.forma-prekidac {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.prekidac {
+    position: relative;
+    width: 40px;
+    height: 22px;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background: #c9d3d5;
+    transition: background-color 180ms;
+}
+
+.prekidac:hover {
+    border: none;
+    background: #b7c3c5;
+}
+
+.prekidac span {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(14, 27, 29, 0.25);
+    transition: transform 180ms;
+}
+
+.prekidac[aria-checked="true"],
+.prekidac[aria-checked="true"]:hover {
+    background: var(--brend);
+}
+
+.prekidac[aria-checked="true"] span {
+    transform: translateX(18px);
+}
+
+.prekidac-tekst {
+    color: var(--tekst-slabiji);
+    font-size: 13px;
+}

@@ -51,16 +51,14 @@
                 </div>
             </td>
             <td class="broj">{{ s.cena|dinari }}</td>
-            <td>
-                {% if s.aktivna %}<span class="oznaka">U ponudi</span>
-                {% else %}<span class="oznaka ugasena">Isključena</span>{% endif %}
+            <td onclick="event.stopPropagation()">
+                <form method="post" action="{{ url_for('promeni_aktivnost_stavke', sifra=s.sifra_stavke) }}" class="forma-prekidac">
+                    <button type="submit" class="prekidac" role="switch" aria-checked="{{ 'true' if s.aktivna else 'false' }}"
+                            aria-label="U ponudi: {{ s.naziv }}"><span></span></button>
+                    <span class="prekidac-tekst">{% if s.aktivna %}U ponudi{% else %}Isključena{% endif %}</span>
+                </form>
             </td>
             <td class="akcije" onclick="event.stopPropagation()">
-                <form method="post" action="{{ url_for('promeni_aktivnost_stavke', sifra=s.sifra_stavke) }}">
-                    <button type="submit" class="ikona-dugme"
-                            title="{% if s.aktivna %}Isključi iz ponude{% else %}Vrati u ponudu{% endif %}"
-                            aria-label="{% if s.aktivna %}Isključi iz ponude{% else %}Vrati u ponudu{% endif %}">{{ ikona("iskljuci") }}</button>
-                </form>
                 <form method="post" action="{{ url_for('obrisi_stavku', sifra=s.sifra_stavke) }}"
                       onsubmit="return confirm('Obrisati stavku {{ s.naziv }}?');">
                     <button type="submit" class="ikona-dugme opasno" title="Obriši" aria-label="Obriši">{{ ikona("kanta") }}</button>
