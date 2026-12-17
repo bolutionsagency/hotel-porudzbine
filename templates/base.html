@@ -14,6 +14,11 @@
         <aside class="meni">
             <a class="logo" href="{{ url_for('pocetna') }}"><span class="logo-znak">P</span>Porudžbine gostiju</a>
             <nav>
+                <a href="{{ url_for('porudzbine') }}"
+                   {% if request.endpoint == "porudzbine" %}class="aktivan"{% endif %}>
+                    {{ ikona("porudzbine") }} Porudžbine
+                    {% if broj_novih %}<span class="broj-novih">{{ broj_novih }}</span>{% endif %}
+                </a>
                 {% if session.uloga == "Menadžer" %}
                 <a href="{{ url_for('ponuda') }}"
                    {% if request.endpoint in ("ponuda", "kategorija_forma", "stavka_forma") %}class="aktivan"{% endif %}>

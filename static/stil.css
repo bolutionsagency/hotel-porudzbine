@@ -1762,3 +1762,155 @@ body.gost {
 .forma-kategorije h3 {
     margin: 8px 0 0;
 }
+
+.broj-novih {
+    display: grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    margin-left: auto;
+    border-radius: 999px;
+    background: var(--akcenat);
+    color: #fff;
+    font-size: 11px;
+}
+
+.uzivo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    color: var(--tekst-slabiji);
+    font-size: 12px;
+}
+
+.uzivo-tacka {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--uspeh);
+    animation: puls 2s infinite;
+}
+
+@keyframes puls {
+    50% {
+        opacity: 0.4;
+    }
+}
+
+.kolone {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.kolone h2,
+.naslov-zavrsene {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.kolone h2 span {
+    padding: 0 8px;
+    border-radius: 999px;
+    background: var(--linija);
+    font-size: 12px;
+}
+
+.naslov-zavrsene {
+    margin-top: 32px;
+}
+
+.porudzbina-kartica {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 16px;
+    border: 1px solid var(--linija);
+    border-radius: var(--zaobljenje-okvir);
+    background: var(--povrsina);
+}
+
+.porudzbina-vrh {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+
+.porudzbina-soba {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.porudzbina-vreme,
+.porudzbina-kontakt {
+    margin: 0;
+    color: var(--tekst-slabiji);
+    font-size: 12px;
+}
+
+.porudzbina-kartica ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.porudzbina-kartica li {
+    display: flex;
+    justify-content: space-between;
+    padding: 2px 0;
+}
+
+.porudzbina-napomena {
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: var(--zaobljenje-kontrola);
+    background: #fdf1d8;
+    color: #8a5a00;
+    font-size: 13px;
+}
+
+.porudzbina-rok {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--brend);
+    font-size: 13px;
+}
+
+.porudzbina-dugmad {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.izbor-vremena {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.izbor-vremena button {
+    height: 52px;
+    font-size: 15px;
+}
+
+.dugme-odbij,
+.dugme-odbij:hover {
+    border-color: var(--greska);
+    background: var(--greska);
+}
+
+@media (max-width: 800px) {
+    .kolone {
+        grid-template-columns: 1fr;
+    }
+}

@@ -10,8 +10,8 @@ from werkzeug.utils import secure_filename
 
 from datetime import datetime
 
-from models import (db, Zaposleni, Kategorija, Stavka, Soba, QRKod, Porudzbina, SadrzajPorudzbine, novi_token,
-                    MENADZER, RECEPCIONER, IKONE_KATEGORIJA, NA_CEKANJU, PRIHVACENA)
+from models import (db, Zaposleni, Kategorija, Stavka, Soba, QRKod, Porudzbina, SadrzajPorudzbine, Odluka, Isporuka,
+                    novi_token, MENADZER, RECEPCIONER, IKONE_KATEGORIJA, NA_CEKANJU, PRIHVACENA, ODBIJENA, ISPORUCENA)
 
 # folder instance je uvek pored app.py, iz kog god foldera da se aplikacija pokrene
 FOLDER_APLIKACIJE = os.path.dirname(os.path.abspath(__file__))
@@ -197,7 +197,91 @@ def posalji_porudzbinu(token):
 @app.route("/")
 @prijava_obavezna
 def pocetna():
-    return render_template("pocetna.html")
+    return redirect(url_for("porudzbine"))
+
+
+@app.context_processor
+def broj_novih_porudzbina():
+    if "sifra_zaposlenog" not in session:
+        return {}
+    return {"broj_novih": Porudzbina.query.filter_by(sifra_statusa=NA_CEKANJU).count()}
+
+
+@app.template_filter("pre")
+def pre_koliko(vreme):
+    minuta = int((datetime.now() - vreme).total_seconds() // 60)
+    if minuta < 1:
+        return "upravo"
+    if minuta < 60:
+        return f"pre {minuta} min"
+    return vreme.strftime("%d.%m. %H:%M")
+
+
+@app.route("/porudzbine")
+@prijava_obavezna
+def porudzbine():
+    nove = Porudzbina.query.filter_by(sifra_statusa=NA_CEKANJU).order_by(Porudzbina.datum_vreme).all()
+    prihvacene = Porudzbina.query.filter_by(sifra_statusa=PRIHVACENA).order_by(Porudzbina.datum_vreme).all()
+    pocetak_dana = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+    zavrsene = (Porudzbina.query.filter(Porudzbina.sifra_statusa.in_([ODBIJENA, ISPORUCENA]),
+                                        Porudzbina.datum_vreme >= pocetak_dana)
+                .order_by(Porudzbina.datum_vreme.desc()).all())
+    return render_template("porudzbine.html", nove=nove, prihvacene=prihvacene, zavrsene=zavrsene)
+
+
+@app.route("/porudzbine/<int:sifra>/prihvati", methods=["POST"])
+@prijava_obavezna
+def prihvati_porudzbinu(sifra):
+    porudzbina = db.get_or_404(Porudzbina, sifra)
+    vreme_cekanja = request.form.get("vreme_cekanja", type=int)
+    # PR4: odluka se donosi samo za porudžbinu na čekanju
+    if porudzbina.sifra_statusa != NA_CEKANJU:
+        flash(f"Porudžbina iz sobe {porudzbina.broj_sobe} je već obrađena.", "greska")
+    # PR5: prihvatanje uz vreme čekanja
+    elif vreme_cekanja is None or vreme_cekanja < 1 or vreme_cekanja > 180:
+        flash("Vreme čekanja mora biti od 1 do 180 minuta.", "greska")
+    else:
+        # PR10: pamti se ko je i kada doneo odluku
+        porudzbina.odluka = Odluka(prihvacena=True, vreme_cekanja=vreme_cekanja,
+                                   sifra_zaposlenog=session["sifra_zaposlenog"])
+        porudzbina.sifra_statusa = PRIHVACENA
+        db.session.commit()
+        flash(f"Porudžbina iz sobe {porudzbina.broj_sobe} je prihvaćena, spremno za {vreme_cekanja} min.", "uspeh")
+    return redirect(url_for("porudzbine"))
+
+
+@app.route("/porudzbine/<int:sifra>/odbij", methods=["POST"])
+@prijava_obavezna
+def odbij_porudzbinu(sifra):
+    porudzbina = db.get_or_404(Porudzbina, sifra)
+    razlog = request.form.get("razlog", "").strip()
+    if porudzbina.sifra_statusa != NA_CEKANJU:
+        flash(f"Porudžbina iz sobe {porudzbina.broj_sobe} je već obrađena.", "greska")
+    # PR5: odbijanje uz razlog, koji gost vidi
+    elif not razlog or len(razlog) > 200:
+        flash("Upišite razlog odbijanja, najviše 200 znakova.", "greska")
+    else:
+        porudzbina.odluka = Odluka(prihvacena=False, razlog_odbijanja=razlog,
+                                   sifra_zaposlenog=session["sifra_zaposlenog"])
+        porudzbina.sifra_statusa = ODBIJENA
+        db.session.commit()
+        flash(f"Porudžbina iz sobe {porudzbina.broj_sobe} je odbijena.", "uspeh")
+    return redirect(url_for("porudzbine"))
+
+
+@app.route("/porudzbine/<int:sifra>/isporuci", methods=["POST"])
+@prijava_obavezna
+def isporuci_porudzbinu(sifra):
+    porudzbina = db.get_or_404(Porudzbina, sifra)
+    # PR6: isporučuje se samo prihvaćena porudžbina
+    if porudzbina.sifra_statusa != PRIHVACENA:
+        flash(f"Porudžbina iz sobe {porudzbina.broj_sobe} nije prihvaćena ili je već isporučena.", "greska")
+    else:
+        porudzbina.isporuka = Isporuka(sifra_zaposlenog=session["sifra_zaposlenog"])
+        porudzbina.sifra_statusa = ISPORUCENA
+        db.session.commit()
+        flash(f"Porudžbina iz sobe {porudzbina.broj_sobe} je isporučena.", "uspeh")
+    return redirect(url_for("porudzbine"))
 
 
 @app.route("/prijava", methods=["GET", "POST"])

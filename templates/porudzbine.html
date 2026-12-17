@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% from "ikone.html" import ikona %}
+{% from "prozor.html" import zaglavlje_prozora %}
+
+{% block naslov %}Porudžbine{% endblock %}
+
+{% macro kartica(p) %}
+<div class="porudzbina-kartica">
+    <div class="porudzbina-vrh">
+        <span class="porudzbina-soba">Soba {{ p.broj_sobe }}</span>
+        <span class="porudzbina-vreme" title="{{ p.datum_vreme.strftime('%d.%m.%Y. %H:%M') }}">{{ p.datum_vreme|pre }}</span>
+    </div>
+    <ul>
+        {% for red in p.sadrzaj %}
+        <li><span>{{ red.kolicina }}× {{ red.stavka.naziv }}</span><span>{{ (red.kolicina * red.cena)|dinari }}</span></li>
+        {% endfor %}
+    </ul>
+    <div class="zbir"><span>Ukupno</span><strong>{{ p.ukupno()|dinari }}</strong></div>
+    {% if p.napomena %}<p class="porudzbina-napomena">Napomena: {{ p.napomena }}</p>{% endif %}
+    {% if p.telefon or p.email %}<p class="porudzbina-kontakt">{{ p.telefon or "" }} {{ p.email or "" }}</p>{% endif %}
+    {{ caller() }}
+</div>
+{% endmacro %}
+
+{% block sadrzaj %}
+<div class="zaglavlje-strane">
+    <h1>Porudžbine</h1>
+    <span class="uzivo"><span class="uzivo-tacka"></span> Osvežava se samo</span>
+</div>
+
+<div class="kolone" data-osvezavanje="20">
+    <section>
+        <h2>Nove <span>{{ nove|length }}</span></h2>
+        {% for p in nove %}
+        {% call kartica(p) %}
+        <div class="porudzbina-dugmad">
+            <button type="button" class="sporedno" onclick="otvoriProzor(this)" data-prozor="prozor-odbij"
+                    data-naslov="Odbij porudžbinu, soba {{ p.broj_sobe }}" data-akcija="{{ url_for('odbij_porudzbinu', sifra=p.sifra_porudzbine) }}">Odbij</button>
+            <button type="button" onclick="otvoriProzor(this)" data-prozor="prozor-prihvati"
+                    data-naslov="Za koliko će biti spremno? Soba {{ p.broj_sobe }}" data-akcija="{{ url_for('prihvati_porudzbinu', sifra=p.sifra_porudzbine) }}">Prihvati</button>
+        </div>
+        {% endcall %}
+        {% else %}
+        <p class="prazno">Nema novih porudžbina.</p>
+        {% endfor %}
+    </section>
+
+    <section>
+        <h2>Prihvaćene <span>{{ prihvacene|length }}</span></h2>
+        {% for p in prihvacene %}
+        {% call kartica(p) %}
+        <p class="porudzbina-rok">{{ ikona("sat", 15) }} Spremno oko {{ p.ocekivano_vreme().strftime("%H:%M") }}, prihvatio {{ p.odluka.zaposleni.ime }}</p>
+        <form method="post" action="{{ url_for('isporuci_porudzbinu', sifra=p.sifra_porudzbine) }}">
+            <button type="submit" class="puna-sirina">{{ ikona("kvacica", 16) }} Isporučeno</button>
+        </form>
+        {% endcall %}
+        {% else %}
+        <p class="prazno">Nema prihvaćenih porudžbina.</p>
+        {% endfor %}
+    </section>
+</div>
+
+{% if zavrsene %}
+<h2 class="naslov-zavrsene">Završene danas</h2>
+<table class="lista">
+    <thead>
+        <tr><th>Soba</th><th>Vreme</th><th>Stavke</th><th class="broj">Ukupno</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+        {% for p in zavrsene %}
+        <tr>
+            <td><span class="ime-reda">{{ p.broj_sobe }}</span></td>
+            <td>{{ p.datum_vreme.strftime("%H:%M") }}</td>
+            <td>
+                {% for red in p.sadrzaj %}{{ red.kolicina }}× {{ red.stavka.naziv }}{% if not loop.last %}, {% endif %}{% endfor %}
+                {% if p.odluka and not p.odluka.prihvacena %}<span class="sporedni-red">Razlog: {{ p.odluka.razlog_odbijanja }}</span>{% endif %}
+            </td>
+            <td class="broj">{{ p.ukupno()|dinari }}</td>
+            <td><span class="status status-{{ p.sifra_statusa }}">{{ p.status.naziv }}</span></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+
+<dialog id="prozor-prihvati" class="prozor">
+    {{ zaglavlje_prozora("") }}
+    <form method="post" class="forma-prozor">
+        <div class="izbor-vremena">
+            {% for minuta in [10, 15, 20, 30, 45, 60] %}
+            <button type="submit" name="vreme_cekanja" value="{{ minuta }}" class="sporedno">{{ minuta }} min</button>
+            {% endfor %}
+        </div>
+    </form>
+</dialog>
+
+<dialog id="prozor-odbij" class="prozor">
+    {{ zaglavlje_prozora("") }}
+    <form method="post" class="forma-prozor">
+        <div class="polje">
+            <textarea id="razlog" name="razlog" maxlength="200" rows="3" placeholder=" " required></textarea>
+            <label for="razlog">Razlog, gost će ga videti</label>
+        </div>
+        <div class="dugmad">
+            <button type="button" class="sporedno" onclick="this.closest('dialog').close()">Odustani</button>
+            <button type="submit" class="dugme-odbij">Odbij porudžbinu</button>
+        </div>
+    </form>
+</dialog>
+{% endblock %}

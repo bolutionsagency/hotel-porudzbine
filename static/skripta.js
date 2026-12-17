@@ -38,7 +38,10 @@ function otvoriProzor(izvor) {
     if (!prozor.open) {
         prozor.showModal();
     }
-    forma.querySelector("input:not([type=\"hidden\"])").focus();
+    const prvoPolje = forma.querySelector("input:not([type=\"hidden\"]), textarea");
+    if (prvoPolje) {
+        prvoPolje.focus();
+    }
 }
 
 function promeniPrekidac(dogadjaj) {
@@ -68,6 +71,15 @@ document.addEventListener("DOMContentLoaded", function () {
         forma.addEventListener("submit", promeniPrekidac);
     });
     document.querySelectorAll(".zona-slike").forEach(pripremiZonuSlike);
+    const kolone = document.querySelector("[data-osvezavanje]");
+    if (kolone) {
+        // nove porudžbine stižu same; strana se ne osvežava dok je otvoren neki prozor
+        setInterval(function () {
+            if (!document.querySelector("dialog[open]")) {
+                location.reload();
+            }
+        }, kolone.dataset.osvezavanje * 1000);
+    }
     const porudzbina = document.getElementById("forma-porudzbina");
     if (porudzbina) {
         pripremiPorudzbinu(porudzbina);
