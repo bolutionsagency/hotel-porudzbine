@@ -283,22 +283,22 @@ def obrisi_sobu(broj):
 @prijava_obavezna
 @samo_menadzer
 def zaposleni():
+    return prikazi_zaposlene()
+
+
+def prikazi_zaposlene(prozor=None):
     lista = Zaposleni.query.order_by(Zaposleni.prezime, Zaposleni.ime).all()
-    return render_template("zaposleni.html", zaposleni=lista)
+    return render_template("zaposleni.html", zaposleni=lista, prozor=prozor)
 
 
-@app.route("/zaposleni/novi", methods=["GET", "POST"])
-@app.route("/zaposleni/<int:sifra>/izmena", methods=["GET", "POST"])
+@app.route("/zaposleni/novi", methods=["POST"])
+@app.route("/zaposleni/<int:sifra>/izmena", methods=["POST"])
 @prijava_obavezna
 @samo_menadzer
 def zaposleni_forma(sifra=None):
     z = None
     if sifra is not None:
         z = db.get_or_404(Zaposleni, sifra)
-
-    if request.method == "GET":
-        podaci = z if z else {"uloga": RECEPCIONER}
-        return render_template("zaposleni_forma.html", z=z, podaci=podaci)
 
     ime = request.form.get("ime", "").strip()
     prezime = request.form.get("prezime", "").strip()
@@ -328,9 +328,9 @@ def zaposleni_forma(sifra=None):
         greske.append("Ne možete sami sebi da promenite ulogu.")
 
     if greske:
-        for greska in greske:
-            flash(greska, "greska")
-        return render_template("zaposleni_forma.html", z=z, podaci=request.form)
+        naslov = f"{z.ime} {z.prezime}" if z else "Novi zaposleni"
+        return prikazi_zaposlene({"akcija": request.path, "naslov": naslov, "izmena": z is not None,
+                                  "podaci": request.form, "greske": greske})
 
     if z is None:
         z = Zaposleni()
@@ -374,10 +374,8 @@ def promeni_aktivnost_zaposlenog(sifra):
         return redirect(url_for("zaposleni"))
     z.aktivan = not z.aktivan
     db.session.commit()
-    if z.aktivan:
-        flash(f"{z.ime} {z.prezime} je ponovo aktivan.", "uspeh")
-    else:
-        flash(f"{z.ime} {z.prezime} je deaktiviran i više ne može da se prijavi.", "uspeh")
+    if request.headers.get("X-Requested-With") == "fetch":
+        return jsonify(ukljuceno=z.aktivan)
     return redirect(url_for("zaposleni"))
 
 
@@ -465,7 +463,7 @@ def promeni_aktivnost_stavke(sifra):
     db.session.commit()
     # prekidač šalje zahtev iz skripte i dobija samo novo stanje, bez ponovnog učitavanja strane
     if request.headers.get("X-Requested-With") == "fetch":
-        return jsonify(aktivna=stavka.aktivna)
+        return jsonify(ukljuceno=stavka.aktivna)
     return redirect(url_for("kategorija", sifra=stavka.sifra_kategorije))
 
 
@@ -491,8 +489,12 @@ def obrisi_stavku(sifra):
 @prijava_obavezna
 @samo_menadzer
 def kategorije():
+    return prikazi_kategorije()
+
+
+def prikazi_kategorije(prozor=None):
     lista = Kategorija.query.order_by(Kategorija.naziv).all()
-    return render_template("kategorije.html", kategorije=lista)
+    return render_template("kategorije.html", kategorije=lista, ikone=IKONE_KATEGORIJA, prozor=prozor)
 
 
 @app.route("/kategorije/<int:sifra>")
@@ -513,20 +515,14 @@ def prikazi_kategoriju(kategorija, prozor=None):
                            kategorije=kategorije, prozor=prozor)
 
 
-@app.route("/kategorije/nova", methods=["GET", "POST"])
-@app.route("/kategorije/<int:sifra>/izmena", methods=["GET", "POST"])
+@app.route("/kategorije/nova", methods=["POST"])
+@app.route("/kategorije/<int:sifra>/izmena", methods=["POST"])
 @prijava_obavezna
 @samo_menadzer
 def kategorija_forma(sifra=None):
     kategorija = None
     if sifra is not None:
         kategorija = db.get_or_404(Kategorija, sifra)
-
-    if request.method == "GET":
-        naziv = kategorija.naziv if kategorija else ""
-        ikona = kategorija.ikona if kategorija else "ostalo"
-        return render_template("kategorija_forma.html", kategorija=kategorija, naziv=naziv, izabrana_ikona=ikona,
-                               ikone=IKONE_KATEGORIJA)
 
     naziv = request.form.get("naziv", "").strip()
     ikona = request.form.get("ikona", "")
@@ -543,9 +539,9 @@ def kategorija_forma(sifra=None):
         greska = "Izaberite ikonu."
 
     if greska:
-        flash(greska, "greska")
-        return render_template("kategorija_forma.html", kategorija=kategorija, naziv=naziv, izabrana_ikona=ikona,
-                               ikone=IKONE_KATEGORIJA)
+        naslov = kategorija.naziv if kategorija else "Nova kategorija"
+        return prikazi_kategorije({"akcija": request.path, "naslov": naslov, "podaci": request.form,
+                                   "greske": [greska]})
 
     if kategorija is None:
         kategorija = Kategorija()

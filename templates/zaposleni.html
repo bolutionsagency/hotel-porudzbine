@@ -1,12 +1,15 @@
 {% extends "base.html" %}
 {% from "ikone.html" import ikona %}
+{% from "prozor.html" import zaglavlje_prozora, greske_prozora, dugmad_prozora %}
 
 {% block naslov %}Zaposleni{% endblock %}
 
 {% block sadrzaj %}
 <div class="zaglavlje-strane">
     <h1>Zaposleni</h1>
-    <a class="dodaj" href="{{ url_for('zaposleni_forma') }}" title="Novi zaposleni" aria-label="Novi zaposleni">{{ ikona("plus") }}</a>
+    <button type="button" class="dodaj" title="Novi zaposleni" aria-label="Novi zaposleni" onclick="otvoriProzor(this)"
+            data-prozor="prozor-zaposleni" data-akcija="{{ url_for('zaposleni_forma') }}" data-naslov="Novi zaposleni"
+            data-polje-uloga="Recepcioner">{{ ikona("plus") }}</button>
 </div>
 
 <table class="lista">
@@ -20,25 +23,30 @@
     </thead>
     <tbody>
         {% for z in zaposleni %}
-        <tr {% if not z.aktivan %}class="neaktivan"{% endif %}>
+        <tr class="otvara{% if not z.aktivan %} neaktivan{% endif %}" onclick="otvoriProzor(this)"
+            data-prozor="prozor-zaposleni" data-akcija="{{ url_for('zaposleni_forma', sifra=z.sifra_zaposlenog) }}"
+            data-naslov="{{ z.ime }} {{ z.prezime }}" data-izmena="da"
+            data-polje-ime="{{ z.ime }}" data-polje-prezime="{{ z.prezime }}"
+            data-polje-korisnicko_ime="{{ z.korisnicko_ime }}" data-polje-uloga="{{ z.uloga }}">
             <td>
                 <span class="ime-reda">{{ z.ime }} {{ z.prezime }}</span>
                 <span class="sporedni-red">{{ z.korisnicko_ime }}</span>
             </td>
             <td>{{ z.uloga }}</td>
-            <td>
-                {% if z.aktivan %}<span class="oznaka">Aktivan</span>
-                {% else %}<span class="oznaka ugasena">Deaktiviran</span>{% endif %}
-            </td>
-            <td class="akcije">
-                <a class="ikona-dugme" href="{{ url_for('zaposleni_forma', sifra=z.sifra_zaposlenog) }}"
-                   title="Izmeni" aria-label="Izmeni">{{ ikona("olovka") }}</a>
-                {% if z.sifra_zaposlenog != session.sifra_zaposlenog %}
-                <form method="post" action="{{ url_for('promeni_aktivnost_zaposlenog', sifra=z.sifra_zaposlenog) }}">
-                    <button type="submit" class="ikona-dugme"
-                            title="{% if z.aktivan %}Deaktiviraj{% else %}Aktiviraj{% endif %}"
-                            aria-label="{% if z.aktivan %}Deaktiviraj{% else %}Aktiviraj{% endif %}">{{ ikona("iskljuci") }}</button>
+            <td onclick="event.stopPropagation()">
+                {% if z.sifra_zaposlenog == session.sifra_zaposlenog %}
+                <span class="prekidac-tekst">Aktivan</span>
+                {% else %}
+                <form method="post" action="{{ url_for('promeni_aktivnost_zaposlenog', sifra=z.sifra_zaposlenog) }}"
+                      class="forma-prekidac" data-ukljuceno="Aktivan" data-iskljuceno="Deaktiviran">
+                    <button type="submit" class="prekidac" role="switch" aria-checked="{{ 'true' if z.aktivan else 'false' }}"
+                            aria-label="Nalog aktivan: {{ z.ime }} {{ z.prezime }}"><span></span></button>
+                    <span class="prekidac-tekst">{% if z.aktivan %}Aktivan{% else %}Deaktiviran{% endif %}</span>
                 </form>
+                {% endif %}
+            </td>
+            <td class="akcije" onclick="event.stopPropagation()">
+                {% if z.sifra_zaposlenog != session.sifra_zaposlenog %}
                 <form method="post" action="{{ url_for('obrisi_zaposlenog', sifra=z.sifra_zaposlenog) }}"
                       onsubmit="return confirm('Obrisati zaposlenog {{ z.ime }} {{ z.prezime }}?');">
                     <button type="submit" class="ikona-dugme opasno" title="Obriši" aria-label="Obriši">{{ ikona("kanta") }}</button>
@@ -49,4 +57,43 @@
         {% endfor %}
     </tbody>
 </table>
+
+{% set podaci = prozor.podaci if prozor else {} %}
+<dialog id="prozor-zaposleni" class="prozor" {% if prozor %}data-otvori{% endif %}>
+    {{ zaglavlje_prozora(prozor.naslov if prozor else "") }}
+    <form method="post" class="forma-prozor" action="{{ prozor.akcija if prozor else '' }}">
+        {{ greske_prozora(prozor) }}
+        <div class="red-polja">
+            <div class="polje">
+                <input id="ime" name="ime" maxlength="50" placeholder=" " value="{{ podaci.ime or '' }}" required>
+                <label for="ime">Ime</label>
+            </div>
+            <div class="polje">
+                <input id="prezime" name="prezime" maxlength="50" placeholder=" " value="{{ podaci.prezime or '' }}" required>
+                <label for="prezime">Prezime</label>
+            </div>
+        </div>
+        <div class="red-polja">
+            <div class="polje">
+                <input id="korisnicko_ime" name="korisnicko_ime" maxlength="30" placeholder=" "
+                       value="{{ podaci.korisnicko_ime or '' }}" autocomplete="off" required>
+                <label for="korisnicko_ime">Korisničko ime</label>
+            </div>
+            <div class="polje">
+                <select id="uloga" name="uloga">
+                    <option {% if podaci.uloga != "Menadžer" %}selected{% endif %}>Recepcioner</option>
+                    <option {% if podaci.uloga == "Menadžer" %}selected{% endif %}>Menadžer</option>
+                </select>
+                <label for="uloga">Uloga</label>
+            </div>
+        </div>
+        <div class="polje polje-lozinka">
+            <input id="lozinka" name="lozinka" type="password" placeholder=" " autocomplete="new-password"
+                   autocapitalize="none" spellcheck="false">
+            <label for="lozinka" data-izmena="Nova lozinka" data-novo="Lozinka">{% if prozor and prozor.izmena %}Nova lozinka{% else %}Lozinka{% endif %}</label>
+            {% include "dugme_lozinka.html" %}
+        </div>
+        {{ dugmad_prozora() }}
+    </form>
+</dialog>
 {% endblock %}

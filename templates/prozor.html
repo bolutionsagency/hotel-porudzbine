@@ -1,0 +1,24 @@
+{% from "ikone.html" import ikona %}
+
+{% macro zaglavlje_prozora(naslov) %}
+<div class="prozor-zaglavlje">
+    <h2>{{ naslov }}</h2>
+    <button type="button" class="ikona-dugme" title="Zatvori" aria-label="Zatvori"
+            onclick="this.closest('dialog').close()">{{ ikona("zatvori") }}</button>
+</div>
+{% endmacro %}
+
+{% macro greske_prozora(prozor) %}
+{% if prozor %}
+{% for greska in prozor.greske %}
+<p class="greska-linija" role="alert">{{ ikona("upozorenje", 15) }} {{ greska }}</p>
+{% endfor %}
+{% endif %}
+{% endmacro %}
+
+{% macro dugmad_prozora() %}
+<div class="dugmad">
+    <button type="button" class="sporedno" onclick="this.closest('dialog').close()">Odustani</button>
+    <button type="submit">Sačuvaj</button>
+</div>
+{% endmacro %}

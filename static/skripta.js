@@ -9,23 +9,34 @@ function prikaziLozinku(dugme) {
     polje.focus();
 }
 
-function otvoriStavku(izvor) {
-    const prozor = document.getElementById("prozor-stavka");
+function otvoriProzor(izvor) {
+    const prozor = document.getElementById(izvor.dataset.prozor);
     const forma = prozor.querySelector("form");
     forma.action = izvor.dataset.akcija;
-    forma.naziv.value = izvor.dataset.naziv || "";
-    forma.cena.value = izvor.dataset.cena || "";
-    forma.opis.value = izvor.dataset.opis || "";
-    forma.sifra_kategorije.value = izvor.dataset.kategorija;
     prozor.querySelector("h2").textContent = izvor.dataset.naslov;
-    postaviSliku(prozor.querySelector(".zona-slike"), izvor.dataset.slika || "");
-    forma.slika.value = "";
-    forma.ukloni_sliku.value = "";
+    forma.querySelectorAll('input:not([type="radio"]):not([type="hidden"]), textarea').forEach(function (polje) {
+        polje.value = "";
+    });
+    // data-polje-naziv="..." upisuje se u polje forme koje se zove naziv
+    Object.keys(izvor.dataset).forEach(function (kljuc) {
+        if (kljuc.startsWith("polje")) {
+            const ime = kljuc.charAt(5).toLowerCase() + kljuc.slice(6);
+            forma.elements[ime].value = izvor.dataset[kljuc];
+        }
+    });
+    prozor.querySelectorAll("[data-izmena], [data-novo]").forEach(function (element) {
+        element.textContent = izvor.dataset.izmena ? element.dataset.izmena : element.dataset.novo;
+    });
+    const zona = prozor.querySelector(".zona-slike");
+    if (zona) {
+        postaviSliku(zona, izvor.dataset.slika || "");
+        forma.ukloni_sliku.value = "";
+    }
     prozor.querySelectorAll(".greska-linija").forEach(function (greska) {
         greska.remove();
     });
     prozor.showModal();
-    forma.naziv.focus();
+    forma.querySelector("input:not([type=\"hidden\"])").focus();
 }
 
 function promeniPrekidac(dogadjaj) {
@@ -40,9 +51,10 @@ function promeniPrekidac(dogadjaj) {
             return odgovor.json();
         })
         .then(function (podaci) {
-            dugme.setAttribute("aria-checked", podaci.aktivna);
-            forma.querySelector(".prekidac-tekst").textContent = podaci.aktivna ? "U ponudi" : "Isključena";
-            forma.closest("tr").classList.toggle("neaktivan", !podaci.aktivna);
+            dugme.setAttribute("aria-checked", podaci.ukljuceno);
+            forma.querySelector(".prekidac-tekst").textContent =
+                podaci.ukljuceno ? forma.dataset.ukljuceno : forma.dataset.iskljuceno;
+            forma.closest("tr").classList.toggle("neaktivan", !podaci.ukljuceno);
         })
         .catch(function () {
             forma.submit();
@@ -114,3 +126,4 @@ function pripremiZonuSlike(zona) {
         postaviSliku(zona, "");
     });
 }
+
