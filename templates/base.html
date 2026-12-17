@@ -19,6 +19,10 @@
                    {% if request.endpoint in ("kategorije", "kategorija", "kategorija_forma", "stavka_forma") %}class="aktivan"{% endif %}>
                     {{ ikona("kategorije") }} Kategorije
                 </a>
+                <a href="{{ url_for('sobe') }}"
+                   {% if request.endpoint == "sobe" %}class="aktivan"{% endif %}>
+                    {{ ikona("sobe") }} Sobe
+                </a>
                 <a href="{{ url_for('zaposleni') }}"
                    {% if request.endpoint in ("zaposleni", "zaposleni_forma") %}class="aktivan"{% endif %}>
                     {{ ikona("zaposleni") }} Zaposleni

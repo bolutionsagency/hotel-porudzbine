@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% from "ikone.html" import ikona %}
+
+{% block naslov %}Sobe{% endblock %}
+
+{% macro greske_prozora(kljuc) %}
+{% if otvoren == kljuc %}
+{% for greska in greske %}
+<p class="greska-linija" role="alert">{{ ikona("upozorenje", 15) }} {{ greska }}</p>
+{% endfor %}
+{% endif %}
+{% endmacro %}
+
+{% block sadrzaj %}
+<div class="zaglavlje-strane">
+    <h1>Sobe</h1>
+    <button type="button" class="dodaj" title="Nova soba" aria-label="Nova soba"
+            onclick="document.getElementById('soba-nova').showModal()">{{ ikona("plus") }}</button>
+</div>
+
+<div class="privesci">
+    {% for s in sobe %}
+    <button type="button" class="privezak" onclick="document.getElementById('soba-{{ s.broj_sobe }}').showModal()">
+        <span class="privezak-rupa"></span>
+        <strong>{{ s.broj_sobe }}</strong>
+        <span>{{ s.sprat }}. sprat</span>
+    </button>
+    {% else %}
+    <p class="prazno">Još nema soba.</p>
+    {% endfor %}
+</div>
+
+{% for s in sobe %}
+<dialog id="soba-{{ s.broj_sobe }}" class="prozor" {% if otvoren == s.broj_sobe %}data-otvori{% endif %}>
+    <div class="prozor-zaglavlje">
+        <h2>Soba {{ s.broj_sobe }}</h2>
+        <button type="button" class="ikona-dugme" title="Zatvori" aria-label="Zatvori"
+                onclick="this.closest('dialog').close()">{{ ikona("zatvori") }}</button>
+    </div>
+    <div class="prozor-telo">
+        {{ greske_prozora(s.broj_sobe) }}
+        {% if qr[s.broj_sobe] %}
+        <div class="qr-kartica">
+            {{ qr[s.broj_sobe].svg|safe }}
+            <strong>Soba {{ s.broj_sobe }}</strong>
+            <span>Skenirajte kod da poručite</span>
+        </div>
+        <p class="qr-link">{{ qr[s.broj_sobe].link }}</p>
+        <div class="dugmad">
+            <button type="button" class="sporedno" onclick="window.print()">{{ ikona("stampa", 16) }} Štampaj</button>
+            <form method="post" action="{{ url_for('novi_qr_kod', broj=s.broj_sobe) }}"
+                  onsubmit="return confirm('Izdati novi QR kod za sobu {{ s.broj_sobe }}? Stari kod odmah prestaje da važi.');">
+                <button type="submit" class="sporedno puna-sirina">{{ ikona("osvezi", 16) }} Novi QR kod</button>
+            </form>
+        </div>
+        {% endif %}
+
+        <form method="post" action="{{ url_for('izmeni_sobu', broj=s.broj_sobe) }}" class="red-sa-dugmetom">
+            <div class="polje">
+                <input id="sprat-{{ s.broj_sobe }}" name="sprat" type="number" placeholder=" " required
+                       value="{{ podaci.sprat if otvoren == s.broj_sobe else s.sprat }}">
+                <label for="sprat-{{ s.broj_sobe }}">Sprat</label>
+            </div>
+            <button type="submit">Sačuvaj</button>
+        </form>
+
+        <h3>Izdati QR kodovi</h3>
+        <ul class="istorija-kodova">
+            {% for kod in s.qr_kodovi|sort(attribute="datum_izdavanja", reverse=true) %}
+            <li>
+                <span class="token">{{ kod.token }}</span>
+                <span>{{ kod.datum_izdavanja.strftime("%d.%m.%Y. %H:%M") }}, {{ kod.zaposleni.ime }} {{ kod.zaposleni.prezime }}</span>
+                {% if kod.aktivan %}<span class="oznaka">Važi</span>{% else %}<span class="oznaka ugasena">Ne važi</span>{% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+
+        {% if not s.porudzbine %}
+        <form method="post" action="{{ url_for('obrisi_sobu', broj=s.broj_sobe) }}"
+              onsubmit="return confirm('Obrisati sobu {{ s.broj_sobe }}?');">
+            <button type="submit" class="opasno-dugme">{{ ikona("kanta", 16) }} Obriši sobu</button>
+        </form>
+        {% endif %}
+    </div>
+</dialog>
+{% endfor %}
+
+<dialog id="soba-nova" class="prozor" {% if otvoren == "nova" %}data-otvori{% endif %}>
+    <div class="prozor-zaglavlje">
+        <h2>Nova soba</h2>
+        <button type="button" class="ikona-dugme" title="Zatvori" aria-label="Zatvori"
+                onclick="this.closest('dialog').close()">{{ ikona("zatvori") }}</button>
+    </div>
+    <form method="post" action="{{ url_for('nova_soba') }}" class="forma-prozor">
+        {{ greske_prozora("nova") }}
+        <div class="red-polja">
+            <div class="polje">
+                <input id="broj_sobe" name="broj_sobe" maxlength="10" placeholder=" " required
+                       value="{{ podaci.broj_sobe if otvoren == 'nova' else '' }}">
+                <label for="broj_sobe">Broj sobe</label>
+            </div>
+            <div class="polje">
+                <input id="sprat" name="sprat" type="number" placeholder=" " required
+                       value="{{ podaci.sprat if otvoren == 'nova' else '' }}">
+                <label for="sprat">Sprat</label>
+            </div>
+        </div>
+        <div class="dugmad">
+            <button type="button" class="sporedno" onclick="this.closest('dialog').close()">Odustani</button>
+            <button type="submit">Sačuvaj</button>
+        </div>
+    </form>
+</dialog>
+{% endblock %}

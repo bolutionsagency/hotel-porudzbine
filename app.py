@@ -2,11 +2,14 @@ import os
 import secrets
 from functools import wraps
 
+import qrcode
+import qrcode.image.svg
 from flask import Flask, render_template, request, redirect, url_for, flash, session, jsonify
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 
-from models import db, Zaposleni, Kategorija, Stavka, MENADZER, RECEPCIONER, IKONE_KATEGORIJA
+from models import (db, Zaposleni, Kategorija, Stavka, Soba, QRKod, novi_token, MENADZER, RECEPCIONER,
+                    IKONE_KATEGORIJA)
 
 # folder instance je uvek pored app.py, iz kog god foldera da se aplikacija pokrene
 FOLDER_APLIKACIJE = os.path.dirname(os.path.abspath(__file__))
@@ -157,6 +160,123 @@ def odjava():
     session.clear()
     flash("Odjavili ste se.", "uspeh")
     return redirect(url_for("prijava"))
+
+
+def jedinstveni_token():
+    token = novi_token()
+    while QRKod.query.filter_by(token=token).first():
+        token = novi_token()
+    return token
+
+
+def link_sobe(token):
+    return f"{request.host_url}soba/{token}"
+
+
+def qr_kao_svg(tekst):
+    slika = qrcode.make(tekst, image_factory=qrcode.image.svg.SvgPathImage, box_size=12, border=2)
+    return slika.to_string(encoding="unicode")
+
+
+def prikazi_sobe(otvoren=None, greske=None, podaci=None):
+    sobe = Soba.query.order_by(Soba.sprat, Soba.broj_sobe).all()
+    qr = {}
+    for soba in sobe:
+        kod = soba.aktivan_qr()
+        if kod:
+            qr[soba.broj_sobe] = {"token": kod.token, "link": link_sobe(kod.token), "svg": qr_kao_svg(link_sobe(kod.token))}
+    return render_template("sobe.html", sobe=sobe, qr=qr, otvoren=otvoren, greske=greske or [], podaci=podaci or {})
+
+
+def procitaj_sprat(greske):
+    tekst = request.form.get("sprat", "").strip()
+    try:
+        sprat = int(tekst)
+    except ValueError:
+        greske.append("Sprat mora biti ceo broj.")
+        return None
+    if sprat < -3 or sprat > 100:
+        greske.append("Sprat mora biti između -3 i 100.")
+        return None
+    return sprat
+
+
+@app.route("/sobe")
+@prijava_obavezna
+@samo_menadzer
+def sobe():
+    return prikazi_sobe()
+
+
+@app.route("/sobe/nova", methods=["POST"])
+@prijava_obavezna
+@samo_menadzer
+def nova_soba():
+    broj = request.form.get("broj_sobe", "").strip()
+    greske = []
+    if not broj:
+        greske.append("Unesite broj sobe.")
+    elif len(broj) > 10 or not broj.isalnum():
+        greske.append("Broj sobe može imati najviše 10 slova i cifara, bez razmaka.")
+    elif db.session.get(Soba, broj):
+        greske.append(f"Soba {broj} već postoji.")
+    sprat = procitaj_sprat(greske)
+    if greske:
+        return prikazi_sobe("nova", greske, request.form)
+
+    soba = Soba(broj_sobe=broj, sprat=sprat)
+    db.session.add(soba)
+    db.session.add(QRKod(token=jedinstveni_token(), soba=soba, sifra_zaposlenog=session["sifra_zaposlenog"]))
+    db.session.commit()
+    flash(f"Soba {broj} je dodata i dobila je QR kod.", "uspeh")
+    return redirect(url_for("sobe"))
+
+
+@app.route("/sobe/<broj>/izmena", methods=["POST"])
+@prijava_obavezna
+@samo_menadzer
+def izmeni_sobu(broj):
+    soba = db.get_or_404(Soba, broj)
+    greske = []
+    sprat = procitaj_sprat(greske)
+    if greske:
+        return prikazi_sobe(broj, greske, request.form)
+    soba.sprat = sprat
+    db.session.commit()
+    flash(f"Soba {broj} je sačuvana.", "uspeh")
+    return redirect(url_for("sobe"))
+
+
+@app.route("/sobe/<broj>/novi-kod", methods=["POST"])
+@prijava_obavezna
+@samo_menadzer
+def novi_qr_kod(broj):
+    soba = db.get_or_404(Soba, broj)
+    # PR9 i PR11: stari kod prestaje da važi, a soba dobija novi
+    stari = soba.aktivan_qr()
+    if stari:
+        stari.aktivan = False
+        db.session.flush()
+    db.session.add(QRKod(token=jedinstveni_token(), soba=soba, sifra_zaposlenog=session["sifra_zaposlenog"]))
+    db.session.commit()
+    flash(f"Soba {broj} ima novi QR kod. Stari link više ne radi.", "uspeh")
+    return redirect(url_for("sobe"))
+
+
+@app.route("/sobe/<broj>/brisanje", methods=["POST"])
+@prijava_obavezna
+@samo_menadzer
+def obrisi_sobu(broj):
+    soba = db.get_or_404(Soba, broj)
+    if soba.porudzbine:
+        flash(f"Iz sobe {broj} je već poručivano i ne može da se obriše.", "greska")
+        return redirect(url_for("sobe"))
+    for kod in soba.qr_kodovi:
+        db.session.delete(kod)
+    db.session.delete(soba)
+    db.session.commit()
+    flash(f"Soba {broj} je obrisana.", "uspeh")
+    return redirect(url_for("sobe"))
 
 
 @app.route("/zaposleni")
