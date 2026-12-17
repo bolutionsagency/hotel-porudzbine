@@ -277,6 +277,37 @@ def stavka_forma(sifra=None):
     return redirect(url_for("kategorija", sifra=kategorija.sifra_kategorije))
 
 
+@app.route("/stavke/<int:sifra>/aktivnost", methods=["POST"])
+@prijava_obavezna
+@samo_menadzer
+def promeni_aktivnost_stavke(sifra):
+    stavka = db.get_or_404(Stavka, sifra)
+    stavka.aktivna = not stavka.aktivna
+    db.session.commit()
+    if stavka.aktivna:
+        flash(f"Stavka „{stavka.naziv}“ je ponovo u ponudi.", "uspeh")
+    else:
+        flash(f"Stavka „{stavka.naziv}“ je isključena iz ponude i gost je više ne vidi.", "uspeh")
+    return redirect(url_for("kategorija", sifra=stavka.sifra_kategorije))
+
+
+@app.route("/stavke/<int:sifra>/brisanje", methods=["POST"])
+@prijava_obavezna
+@samo_menadzer
+def obrisi_stavku(sifra):
+    stavka = db.get_or_404(Stavka, sifra)
+    sifra_kategorije = stavka.sifra_kategorije
+    # PR7
+    if stavka.sadrzaj:
+        flash(f"Stavka „{stavka.naziv}“ je već poručivana i ne može da se obriše. Možete da je isključite iz ponude.",
+              "greska")
+    else:
+        db.session.delete(stavka)
+        db.session.commit()
+        flash(f"Stavka „{stavka.naziv}“ je obrisana.", "uspeh")
+    return redirect(url_for("kategorija", sifra=sifra_kategorije))
+
+
 @app.route("/kategorije")
 @prijava_obavezna
 @samo_menadzer

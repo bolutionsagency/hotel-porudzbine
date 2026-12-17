@@ -30,7 +30,7 @@
     </thead>
     <tbody>
         {% for s in stavke %}
-        <tr>
+        <tr {% if not s.aktivna %}class="neaktivan"{% endif %}>
             <td>
                 <span class="ime-reda">{{ s.naziv }}</span>
                 {% if s.opis %}<span class="sporedni-red">{{ s.opis }}</span>{% endif %}
@@ -43,6 +43,15 @@
             <td class="akcije">
                 <a class="ikona-dugme" href="{{ url_for('stavka_forma', sifra=s.sifra_stavke) }}"
                    title="Izmeni" aria-label="Izmeni">{{ ikona("olovka") }}</a>
+                <form method="post" action="{{ url_for('promeni_aktivnost_stavke', sifra=s.sifra_stavke) }}">
+                    <button type="submit" class="ikona-dugme"
+                            title="{% if s.aktivna %}Isključi iz ponude{% else %}Vrati u ponudu{% endif %}"
+                            aria-label="{% if s.aktivna %}Isključi iz ponude{% else %}Vrati u ponudu{% endif %}">{{ ikona("iskljuci") }}</button>
+                </form>
+                <form method="post" action="{{ url_for('obrisi_stavku', sifra=s.sifra_stavke) }}"
+                      onsubmit="return confirm('Obrisati stavku {{ s.naziv }}?');">
+                    <button type="submit" class="ikona-dugme opasno" title="Obriši" aria-label="Obriši">{{ ikona("kanta") }}</button>
+                </form>
             </td>
         </tr>
         {% endfor %}
