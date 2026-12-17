@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "ikone.html" import ikona %}
+
+{% block naslov %}{{ kategorija.naziv }}{% endblock %}
+
+{% block sadrzaj %}
+<a class="nazad" href="{{ url_for('kategorije') }}">{{ ikona("nazad", 16) }} Kategorije</a>
+<div class="zaglavlje-strane">
+    <span class="kockica-ikona">{{ ikona(kategorija.ikona, 22) }}</span>
+    <h1>{{ kategorija.naziv }}</h1>
+    <a class="dodaj" href="{{ url_for('stavka_forma', kategorija=kategorija.sifra_kategorije) }}" title="Nova stavka" aria-label="Nova stavka">{{ ikona("plus") }}</a>
+</div>
+
+<form class="alatke" method="get">
+    <label class="pretraga">
+        {{ ikona("lupa", 16) }}
+        <input type="search" name="pretraga" value="{{ pretraga }}" placeholder="Pretraga po nazivu" aria-label="Pretraga po nazivu">
+    </label>
+</form>
+
+{% if stavke %}
+<table class="lista">
+    <thead>
+        <tr>
+            <th>Stavka</th>
+            <th class="broj">Cena</th>
+            <th>U ponudi</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for s in stavke %}
+        <tr>
+            <td>
+                <span class="ime-reda">{{ s.naziv }}</span>
+                {% if s.opis %}<span class="sporedni-red">{{ s.opis }}</span>{% endif %}
+            </td>
+            <td class="broj">{{ s.cena|dinari }}</td>
+            <td>
+                {% if s.aktivna %}<span class="oznaka">U ponudi</span>
+                {% else %}<span class="oznaka ugasena">Isključena</span>{% endif %}
+            </td>
+            <td class="akcije">
+                <a class="ikona-dugme" href="{{ url_for('stavka_forma', sifra=s.sifra_stavke) }}"
+                   title="Izmeni" aria-label="Izmeni">{{ ikona("olovka") }}</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% elif pretraga %}
+<p class="prazno">Nijedna stavka ne odgovara pretrazi.</p>
+{% else %}
+<p class="prazno">U ovoj kategoriji još nema stavki.</p>
+{% endif %}
+{% endblock %}

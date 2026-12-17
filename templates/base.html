@@ -16,7 +16,7 @@
             <nav>
                 {% if session.uloga == "Menadžer" %}
                 <a href="{{ url_for('kategorije') }}"
-                   {% if request.endpoint in ("kategorije", "kategorija_forma") %}class="aktivan"{% endif %}>
+                   {% if request.endpoint in ("kategorije", "kategorija", "kategorija_forma", "stavka_forma") %}class="aktivan"{% endif %}>
                     {{ ikona("kategorije") }} Kategorije
                 </a>
                 <a href="{{ url_for('zaposleni') }}"

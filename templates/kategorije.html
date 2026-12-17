@@ -14,7 +14,7 @@
     <div class="kockica">
         <span class="kockica-ikona">{{ ikona(k.ikona, 22) }}</span>
         <div class="kockica-tekst">
-            <strong>{{ k.naziv }}</strong>
+            <a class="kockica-link" href="{{ url_for('kategorija', sifra=k.sifra_kategorije) }}">{{ k.naziv }}</a>
             <span>{{ k.stavke|length|stavki }}</span>
         </div>
         <div class="kockica-akcije">

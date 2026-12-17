@@ -468,6 +468,8 @@ button.sporedno:hover {
 
 .polje input:focus + label,
 .polje input:not(:placeholder-shown) + label,
+.polje textarea:focus + label,
+.polje textarea:not(:placeholder-shown) + label,
 .polje select + label {
     font-weight: 600;
     letter-spacing: 0.06em;
@@ -475,7 +477,33 @@ button.sporedno:hover {
     transform: translateY(-9px) scale(0.75);
 }
 
+.polje textarea {
+    width: 100%;
+    padding: 24px 12px 8px;
+    border: 1px solid var(--linija);
+    border-radius: var(--zaobljenje-kontrola);
+    background: var(--povrsina);
+    color: var(--tekst);
+    font: inherit;
+    resize: vertical;
+}
+
+.polje-jedinica input {
+    padding-right: 48px;
+    text-align: right;
+}
+
+.jedinica {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    color: var(--tekst-slabiji);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
 .polje input:focus,
+.polje textarea:focus,
 .polje select:focus {
     outline: none;
     border-color: var(--tekst);
@@ -762,9 +790,18 @@ main.prijava {
     line-height: 1.35;
 }
 
-.kockica-tekst strong {
+.kockica-link {
+    color: var(--tekst);
     font-size: 15px;
     font-weight: 600;
+    text-decoration: none;
+}
+
+.kockica-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--zaobljenje-okvir);
 }
 
 .kockica-tekst span {
@@ -773,6 +810,7 @@ main.prijava {
 }
 
 .kockica-akcije {
+    z-index: 1;
     position: absolute;
     top: 12px;
     right: 12px;
@@ -781,6 +819,47 @@ main.prijava {
 
 .prazno {
     color: var(--tekst-slabiji);
+}
+
+.alatke {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.pretraga {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    min-width: 220px;
+    max-width: 360px;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--linija);
+    border-radius: var(--zaobljenje-kontrola);
+    background: var(--povrsina);
+    color: var(--tekst-slabiji);
+}
+
+.pretraga:focus-within {
+    border-color: var(--tekst);
+}
+
+.pretraga input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--tekst);
+    font: inherit;
+}
+
+.lista .broj {
+    text-align: right;
+    white-space: nowrap;
 }
 
 .izbor-ikone {

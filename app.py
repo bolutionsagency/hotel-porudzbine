@@ -4,7 +4,7 @@ from functools import wraps
 from flask import Flask, render_template, request, redirect, url_for, flash, session
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from models import db, Zaposleni, Kategorija, MENADZER, RECEPCIONER, IKONE_KATEGORIJA
+from models import db, Zaposleni, Kategorija, Stavka, MENADZER, RECEPCIONER, IKONE_KATEGORIJA
 
 # folder instance je uvek pored app.py, iz kog god foldera da se aplikacija pokrene
 FOLDER_APLIKACIJE = os.path.dirname(os.path.abspath(__file__))
@@ -51,6 +51,15 @@ def broj_stavki(broj):
     if broj % 10 in (2, 3, 4) and broj % 100 not in (12, 13, 14):
         return f"{broj} stavke"
     return f"{broj} stavki"
+
+
+@app.template_filter("dinari")
+def u_dinarima(iznos):
+    if iznos == int(iznos):
+        tekst = f"{int(iznos):,}".replace(",", ".")
+    else:
+        tekst = f"{iznos:,.2f}".replace(",", " ").replace(".", ",").replace(" ", ".")
+    return f"{tekst} din"
 
 
 @app.route("/")
@@ -208,12 +217,85 @@ def promeni_aktivnost_zaposlenog(sifra):
     return redirect(url_for("zaposleni"))
 
 
+@app.route("/stavke/nova", methods=["GET", "POST"])
+@app.route("/stavke/<int:sifra>/izmena", methods=["GET", "POST"])
+@prijava_obavezna
+@samo_menadzer
+def stavka_forma(sifra=None):
+    stavka = None
+    if sifra is not None:
+        stavka = db.get_or_404(Stavka, sifra)
+    kategorije = Kategorija.query.order_by(Kategorija.naziv).all()
+
+    if request.method == "GET":
+        if stavka:
+            podaci = stavka
+        else:
+            podaci = {"sifra_kategorije": request.args.get("kategorija", type=int)}
+        return render_template("stavka_forma.html", stavka=stavka, podaci=podaci, kategorije=kategorije)
+
+    naziv = request.form.get("naziv", "").strip()
+    opis = request.form.get("opis", "").strip()
+    cena_tekst = request.form.get("cena", "").strip().replace(",", ".")
+    kategorija = db.session.get(Kategorija, request.form.get("sifra_kategorije", type=int) or 0)
+
+    greske = []
+    if not naziv:
+        greske.append("Unesite naziv stavke.")
+    elif len(naziv) > 100:
+        greske.append("Naziv može imati najviše 100 znakova.")
+    if len(opis) > 300:
+        greske.append("Opis može imati najviše 300 znakova.")
+    cena = None
+    if not cena_tekst:
+        greske.append("Unesite cenu.")
+    else:
+        try:
+            cena = round(float(cena_tekst), 2)
+        except ValueError:
+            greske.append("Cena mora biti broj, na primer 450 ili 450,50.")
+        else:
+            if cena < 0 or cena > 1000000:
+                greske.append("Cena mora biti između 0 i 1.000.000 dinara.")
+    if kategorija is None:
+        greske.append("Izaberite kategoriju.")
+
+    if greske:
+        for greska in greske:
+            flash(greska, "greska")
+        return render_template("stavka_forma.html", stavka=stavka, podaci=request.form, kategorije=kategorije)
+
+    if stavka is None:
+        stavka = Stavka()
+        db.session.add(stavka)
+    stavka.naziv = naziv
+    stavka.opis = opis or None
+    stavka.cena = cena
+    stavka.kategorija = kategorija
+    db.session.commit()
+    flash(f"Stavka „{naziv}“ je sačuvana.", "uspeh")
+    return redirect(url_for("kategorija", sifra=kategorija.sifra_kategorije))
+
+
 @app.route("/kategorije")
 @prijava_obavezna
 @samo_menadzer
 def kategorije():
     lista = Kategorija.query.order_by(Kategorija.naziv).all()
     return render_template("kategorije.html", kategorije=lista)
+
+
+@app.route("/kategorije/<int:sifra>")
+@prijava_obavezna
+@samo_menadzer
+def kategorija(sifra):
+    kategorija = db.get_or_404(Kategorija, sifra)
+    pretraga = request.args.get("pretraga", "").strip()
+    upit = Stavka.query.filter_by(sifra_kategorije=sifra)
+    if pretraga:
+        upit = upit.filter(Stavka.naziv.ilike(f"%{pretraga}%"))
+    lista = upit.order_by(Stavka.naziv).all()
+    return render_template("kategorija.html", kategorija=kategorija, stavke=lista, pretraga=pretraga)
 
 
 @app.route("/kategorije/nova", methods=["GET", "POST"])
