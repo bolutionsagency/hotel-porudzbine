@@ -1,8 +1,10 @@
 import os
+import secrets
 from functools import wraps
 
 from flask import Flask, render_template, request, redirect, url_for, flash, session
 from werkzeug.security import check_password_hash, generate_password_hash
+from werkzeug.utils import secure_filename
 
 from models import db, Zaposleni, Kategorija, Stavka, MENADZER, RECEPCIONER, IKONE_KATEGORIJA
 
@@ -14,6 +16,43 @@ app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "lokalni-kljuc-za-razvoj
 # baza je fajl hotel.db u folderu instance
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///hotel.db"
 db.init_app(app)
+
+FOLDER_SLIKE = os.path.join(FOLDER_APLIKACIJE, "static", "slike")
+NAJVECA_SLIKA = 3 * 1024 * 1024
+# zahtev veći od ovoga Flask odbija pre nego što stigne do rute
+app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
+
+
+def vrsta_slike(fajl):
+    pocetak = fajl.read(12)
+    fajl.seek(0)
+    if pocetak.startswith(b"\xff\xd8\xff"):
+        return "jpg"
+    if pocetak.startswith(b"\x89PNG"):
+        return "png"
+    if pocetak[:4] == b"RIFF" and pocetak[8:12] == b"WEBP":
+        return "webp"
+    return None
+
+
+def velicina_fajla(fajl):
+    fajl.seek(0, os.SEEK_END)
+    velicina = fajl.tell()
+    fajl.seek(0)
+    return velicina
+
+
+def obrisi_sliku(ime):
+    if ime:
+        putanja = os.path.join(FOLDER_SLIKE, ime)
+        if os.path.exists(putanja):
+            os.remove(putanja)
+
+
+@app.errorhandler(413)
+def prevelik_zahtev(greska):
+    flash("Slika je prevelika. Najveća dozvoljena veličina je 3 MB.", "greska")
+    return redirect(request.referrer or url_for("kategorije"))
 
 
 def prijava_obavezna(funkcija):
@@ -256,6 +295,14 @@ def stavka_forma(sifra=None):
                 greske.append("Cena mora biti između 0 i 1.000.000 dinara.")
     if kategorija is None:
         greske.append("Izaberite kategoriju.")
+    slika = request.files.get("slika")
+    nastavak = None
+    if slika and slika.filename:
+        nastavak = vrsta_slike(slika)
+        if nastavak is None:
+            greske.append("Slika mora biti u formatu JPG, PNG ili WEBP.")
+        elif velicina_fajla(slika) > NAJVECA_SLIKA:
+            greske.append("Slika je prevelika. Najveća dozvoljena veličina je 3 MB.")
 
     if greske:
         # stranica kategorije se prikazuje ponovo, sa otvorenim prozorom i upisanim podacima
@@ -273,6 +320,17 @@ def stavka_forma(sifra=None):
     stavka.opis = opis or None
     stavka.cena = cena
     stavka.kategorija = kategorija
+    if nastavak:
+        # nasumičan dodatak u imenu, da nova slika ne prepiše postojeću sa istim imenom
+        ime_bez_nastavka = os.path.splitext(secure_filename(slika.filename))[0] or "slika"
+        novo_ime = f"{secrets.token_hex(4)}_{ime_bez_nastavka}.{nastavak}"
+        os.makedirs(FOLDER_SLIKE, exist_ok=True)
+        slika.save(os.path.join(FOLDER_SLIKE, novo_ime))
+        obrisi_sliku(stavka.slika)
+        stavka.slika = novo_ime
+    elif request.form.get("ukloni_sliku") == "da":
+        obrisi_sliku(stavka.slika)
+        stavka.slika = None
     db.session.commit()
     flash(f"Stavka „{naziv}“ je sačuvana.", "uspeh")
     return redirect(url_for("kategorija", sifra=kategorija.sifra_kategorije))
@@ -303,6 +361,7 @@ def obrisi_stavku(sifra):
         flash(f"Stavka „{stavka.naziv}“ je već poručivana i ne može da se obriše. Možete da je isključite iz ponude.",
               "greska")
     else:
+        obrisi_sliku(stavka.slika)
         db.session.delete(stavka)
         db.session.commit()
         flash(f"Stavka „{stavka.naziv}“ je obrisana.", "uspeh")

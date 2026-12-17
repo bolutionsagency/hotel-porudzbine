@@ -18,6 +18,9 @@ function otvoriStavku(izvor) {
     forma.opis.value = izvor.dataset.opis || "";
     forma.sifra_kategorije.value = izvor.dataset.kategorija;
     prozor.querySelector("h2").textContent = izvor.dataset.naslov;
+    postaviSliku(prozor.querySelector(".zona-slike"), izvor.dataset.slika || "");
+    forma.slika.value = "";
+    forma.ukloni_sliku.value = "";
     prozor.querySelectorAll(".greska-linija").forEach(function (greska) {
         greska.remove();
     });
@@ -26,6 +29,7 @@ function otvoriStavku(izvor) {
 }
 
 document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".zona-slike").forEach(pripremiZonuSlike);
     document.querySelectorAll("dialog.prozor").forEach(function (prozor) {
         prozor.addEventListener("click", function (dogadjaj) {
             if (dogadjaj.target === prozor) {
@@ -37,3 +41,52 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 });
+
+function postaviSliku(zona, adresa) {
+    zona.querySelector(".slika-prikaz").src = adresa;
+    zona.classList.toggle("ima-sliku", Boolean(adresa));
+}
+
+function pripremiZonuSlike(zona) {
+    const polje = zona.querySelector('input[type="file"]');
+    const ukloni = zona.querySelector('input[name="ukloni_sliku"]');
+
+    function prikaziFajl(fajl) {
+        postaviSliku(zona, URL.createObjectURL(fajl));
+        ukloni.value = "";
+    }
+
+    zona.addEventListener("click", function (dogadjaj) {
+        if (!dogadjaj.target.closest(".ukloni-sliku")) {
+            polje.click();
+        }
+    });
+    polje.addEventListener("change", function () {
+        if (polje.files.length > 0) {
+            prikaziFajl(polje.files[0]);
+        }
+    });
+    zona.addEventListener("dragover", function (dogadjaj) {
+        dogadjaj.preventDefault();
+        zona.classList.add("prevlacenje");
+    });
+    zona.addEventListener("dragleave", function () {
+        zona.classList.remove("prevlacenje");
+    });
+    zona.addEventListener("drop", function (dogadjaj) {
+        dogadjaj.preventDefault();
+        zona.classList.remove("prevlacenje");
+        const fajl = dogadjaj.dataTransfer.files[0];
+        if (fajl) {
+            const prenos = new DataTransfer();
+            prenos.items.add(fajl);
+            polje.files = prenos.files;
+            prikaziFajl(fajl);
+        }
+    });
+    zona.querySelector(".ukloni-sliku").addEventListener("click", function () {
+        polje.value = "";
+        ukloni.value = "da";
+        postaviSliku(zona, "");
+    });
+}

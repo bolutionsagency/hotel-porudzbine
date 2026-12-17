@@ -972,3 +972,91 @@ main.prijava {
 .prozor .greska-linija {
     margin: 0;
 }
+
+.stavka-red {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.slicica {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--zaobljenje-kontrola);
+    object-fit: cover;
+}
+
+.slicica.prazna {
+    background: var(--osnova);
+    color: var(--tekst-slabiji);
+}
+
+.zona-slike {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 168px;
+    overflow: hidden;
+    border: 1.5px dashed #c3d0d2;
+    border-radius: var(--zaobljenje-okvir);
+    background: var(--osnova);
+    cursor: pointer;
+    transition: border-color 150ms, background-color 150ms;
+}
+
+.zona-slike:hover,
+.zona-slike.prevlacenje {
+    border-color: var(--brend);
+    background: var(--brend-svetla);
+}
+
+.zona-tekst {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 0 16px;
+    color: var(--tekst-slabiji);
+    text-align: center;
+}
+
+.zona-tekst svg {
+    margin-bottom: 4px;
+    color: var(--brend);
+}
+
+.zona-tekst strong {
+    color: var(--tekst);
+    font-weight: 600;
+}
+
+.zona-tekst span {
+    font-size: 12px;
+}
+
+.slika-prikaz {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.zona-slike .ukloni-sliku {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: var(--povrsina);
+    box-shadow: 0 1px 3px rgba(14, 27, 29, 0.2);
+}
+
+.zona-slike:not(.ima-sliku) .slika-prikaz,
+.zona-slike:not(.ima-sliku) .ukloni-sliku,
+.zona-slike.ima-sliku .zona-tekst {
+    display: none;
+}
+
+

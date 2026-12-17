@@ -35,10 +35,20 @@
         <tr class="otvara{% if not s.aktivna %} neaktivan{% endif %}" onclick="otvoriStavku(this)"
             data-naslov="{{ s.naziv }}" data-akcija="{{ url_for('stavka_forma', sifra=s.sifra_stavke) }}"
             data-naziv="{{ s.naziv }}" data-cena="{{ s.cena|broj }}" data-opis="{{ s.opis or '' }}"
-            data-kategorija="{{ s.sifra_kategorije }}">
+            data-kategorija="{{ s.sifra_kategorije }}"
+            data-slika="{{ url_for('static', filename='slike/' + s.slika) if s.slika else '' }}">
             <td>
-                <span class="ime-reda">{{ s.naziv }}</span>
-                {% if s.opis %}<span class="sporedni-red">{{ s.opis }}</span>{% endif %}
+                <div class="stavka-red">
+                    {% if s.slika %}
+                    <img class="slicica" src="{{ url_for('static', filename='slike/' + s.slika) }}" alt="">
+                    {% else %}
+                    <span class="slicica prazna">{{ ikona(kategorija.ikona, 18) }}</span>
+                    {% endif %}
+                    <div>
+                        <span class="ime-reda">{{ s.naziv }}</span>
+                        {% if s.opis %}<span class="sporedni-red">{{ s.opis }}</span>{% endif %}
+                    </div>
+                </div>
             </td>
             <td class="broj">{{ s.cena|dinari }}</td>
             <td>
@@ -73,7 +83,7 @@
         <button type="button" class="ikona-dugme" title="Zatvori" aria-label="Zatvori"
                 onclick="this.closest('dialog').close()">{{ ikona("zatvori") }}</button>
     </div>
-    <form method="post" class="forma-prozor" action="{{ prozor.akcija if prozor else '' }}">
+    <form method="post" class="forma-prozor" action="{{ prozor.akcija if prozor else '' }}" enctype="multipart/form-data">
         {% if prozor %}
         {% for greska in prozor.greske %}
         <p class="greska-linija" role="alert">{{ ikona("upozorenje", 15) }} {{ greska }}</p>
@@ -104,6 +114,18 @@
         <div class="polje">
             <textarea id="opis" name="opis" maxlength="300" rows="3" placeholder=" ">{{ podaci.opis or '' }}</textarea>
             <label for="opis">Opis</label>
+        </div>
+        {% set postojeca = prozor.stavka.slika if prozor and prozor.stavka else None %}
+        <div class="zona-slike{% if postojeca %} ima-sliku{% endif %}">
+            <img class="slika-prikaz" alt="" src="{{ url_for('static', filename='slike/' + postojeca) if postojeca else '' }}">
+            <div class="zona-tekst">
+                {{ ikona("slika", 26) }}
+                <strong>Prevucite sliku ovde</strong>
+                <span>ili kliknite da izaberete, JPG, PNG ili WEBP do 3 MB</span>
+            </div>
+            <button type="button" class="ikona-dugme ukloni-sliku" title="Ukloni sliku" aria-label="Ukloni sliku">{{ ikona("zatvori", 16) }}</button>
+            <input type="file" name="slika" accept=".jpg,.jpeg,.png,.webp" hidden>
+            <input type="hidden" name="ukloni_sliku" value="">
         </div>
         <div class="dugmad">
             <button type="button" class="sporedno" onclick="this.closest('dialog').close()">Odustani</button>
