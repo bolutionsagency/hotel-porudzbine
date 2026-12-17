@@ -11,7 +11,7 @@ from werkzeug.utils import secure_filename
 from datetime import datetime
 
 from models import (db, Zaposleni, Kategorija, Stavka, Soba, QRKod, Porudzbina, SadrzajPorudzbine, novi_token,
-                    MENADZER, RECEPCIONER, IKONE_KATEGORIJA, NA_CEKANJU)
+                    MENADZER, RECEPCIONER, IKONE_KATEGORIJA, NA_CEKANJU, PRIHVACENA)
 
 # folder instance je uvek pored app.py, iz kog god foldera da se aplikacija pokrene
 FOLDER_APLIKACIJE = os.path.dirname(os.path.abspath(__file__))
@@ -128,8 +128,9 @@ def prikazi_ponudu(soba, token, prozor=None):
     porudzbine = (Porudzbina.query.filter(Porudzbina.broj_sobe == soba.broj_sobe,
                                           Porudzbina.datum_vreme >= pocetak_dana)
                   .order_by(Porudzbina.datum_vreme.desc()).all())
+    aktivnih = sum(1 for p in porudzbine if p.sifra_statusa in (NA_CEKANJU, PRIHVACENA))
     return render_template("gost.html", soba=soba, token=token, ponuda=ponuda, porudzbine=porudzbine,
-                           prozor=prozor)
+                           aktivnih=aktivnih, prozor=prozor)
 
 
 @app.route("/soba/<token>")
@@ -189,7 +190,7 @@ def posalji_porudzbinu(token):
         porudzbina.sadrzaj.append(SadrzajPorudzbine(stavka=stavka, kolicina=kolicina, cena=stavka.cena))
     db.session.add(porudzbina)
     db.session.commit()
-    flash("Porudžbina je poslata. Recepcija će je uskoro potvrditi.", "uspeh")
+    flash("Porudžbina je primljena.", "potvrda")
     return redirect(url_for("gost", token=token))
 
 

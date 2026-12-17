@@ -10,7 +10,7 @@
 <body class="gost">
     {% from "ikone.html" import ikona %}
     <div class="obavestenja">
-        {% for vrsta, poruka in get_flashed_messages(with_categories=true) %}
+        {% for vrsta, poruka in get_flashed_messages(with_categories=true, category_filter=["uspeh", "greska"]) %}
         <p class="poruka {{ vrsta }}" role="status" onclick="this.remove()">
             {% if vrsta == "greska" %}{{ ikona("upozorenje", 16) }}{% else %}{{ ikona("kvacica", 16) }}{% endif %}
             {{ poruka }}

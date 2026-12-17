@@ -79,6 +79,11 @@ document.addEventListener("DOMContentLoaded", function () {
         if (prozor.hasAttribute("data-otvori")) {
             prozor.showModal();
         }
+        if (prozor.dataset.zatvoriPosle) {
+            setTimeout(function () {
+                prozor.close();
+            }, prozor.dataset.zatvoriPosle * 1000);
+        }
     });
 });
 
@@ -136,43 +141,70 @@ function uDinarima(iznos) {
 }
 
 function pripremiPorudzbinu(forma) {
-    const redovi = forma.querySelectorAll(".kolicina");
+    const kartice = forma.querySelectorAll(".stavka-kartica");
+
+    function kolicinaPolje(kartica) {
+        return kartica.querySelector('input[type="hidden"]');
+    }
+
+    function postavi(kartica, kolicina) {
+        kolicinaPolje(kartica).value = Math.min(20, Math.max(0, kolicina));
+        osvezi();
+    }
+
+    function napraviRed(kartica, kolicina) {
+        const cena = parseFloat(kartica.dataset.cena);
+        const red = document.createElement("li");
+        red.innerHTML = '<div><strong></strong><span></span></div>' +
+            '<div class="koracnik vidljiv"><button type="button">−</button><span class="koracnik-broj"></span>' +
+            '<button type="button">+</button></div><button type="button" class="ukloni">Ukloni</button>';
+        red.querySelector("strong").textContent = kartica.dataset.naziv;
+        red.querySelector("span").textContent = uDinarima(cena) + " × " + kolicina + " = " + uDinarima(cena * kolicina);
+        red.querySelector(".koracnik-broj").textContent = kolicina;
+        const dugmad = red.querySelectorAll("button");
+        dugmad[0].addEventListener("click", function () { postavi(kartica, kolicina - 1); });
+        dugmad[1].addEventListener("click", function () { postavi(kartica, kolicina + 1); });
+        dugmad[2].addEventListener("click", function () { postavi(kartica, 0); });
+        return red;
+    }
 
     function osvezi() {
         let broj = 0;
         let ukupno = 0;
         const pregled = forma.querySelector(".pregled-porudzbine");
         pregled.innerHTML = "";
-        redovi.forEach(function (red) {
-            const kolicina = parseInt(red.querySelector("input").value, 10) || 0;
-            red.classList.toggle("izabrano", kolicina > 0);
+        kartice.forEach(function (kartica) {
+            const kolicina = parseInt(kolicinaPolje(kartica).value, 10) || 0;
+            kartica.classList.toggle("izabrana", kolicina > 0);
+            kartica.querySelector(".koracnik-broj").textContent = kolicina;
             if (kolicina > 0) {
-                const cena = parseFloat(red.dataset.cena);
                 broj += kolicina;
-                ukupno += kolicina * cena;
-                const stavka = document.createElement("li");
-                stavka.innerHTML = "<span></span><span></span>";
-                stavka.children[0].textContent = kolicina + " × " + red.dataset.naziv;
-                stavka.children[1].textContent = uDinarima(kolicina * cena);
-                pregled.appendChild(stavka);
+                ukupno += kolicina * parseFloat(kartica.dataset.cena);
+                pregled.appendChild(napraviRed(kartica, kolicina));
             }
         });
+        const tekstBroja = broj === 1 ? "1 stavka" : broj + (broj % 10 >= 2 && broj % 10 <= 4 && (broj < 12 || broj > 14) ? " stavke" : " stavki");
         forma.querySelector(".gost-traka").classList.toggle("vidljiva", broj > 0);
-        forma.querySelector(".traka-broj").textContent = broj;
+        forma.querySelector(".traka-broj").textContent = tekstBroja;
         forma.querySelector(".traka-ukupno").textContent = uDinarima(ukupno);
-        forma.querySelector(".pregled-ukupno").textContent = uDinarima(ukupno);
+        forma.querySelectorAll(".pregled-ukupno").forEach(function (polje) {
+            polje.textContent = uDinarima(ukupno);
+        });
+        forma.querySelector(".podnaslov-porudzbine").textContent = forma.dataset.soba + " · " + tekstBroja;
+        forma.querySelector(".prazna-korpa").hidden = broj > 0;
+        forma.querySelector(".dugme-poruci").disabled = broj === 0;
     }
 
-    redovi.forEach(function (red) {
-        const polje = red.querySelector("input");
-        red.querySelectorAll(".kolicina-dugme").forEach(function (dugme) {
+    kartice.forEach(function (kartica) {
+        const polje = kolicinaPolje(kartica);
+        kartica.querySelector(".dugme-dodaj").addEventListener("click", function () {
+            postavi(kartica, 1);
+        });
+        kartica.querySelectorAll(".koracnik button").forEach(function (dugme) {
             dugme.addEventListener("click", function () {
-                const nova = (parseInt(polje.value, 10) || 0) + parseInt(dugme.dataset.korak, 10);
-                polje.value = Math.min(20, Math.max(0, nova));
-                osvezi();
+                postavi(kartica, (parseInt(polje.value, 10) || 0) + parseInt(dugme.dataset.korak, 10));
             });
         });
-        polje.addEventListener("input", osvezi);
     });
     osvezi();
 }
