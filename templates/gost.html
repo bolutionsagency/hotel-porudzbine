@@ -1,0 +1,103 @@
+{% extends "gost_base.html" %}
+{% from "ikone.html" import ikona %}
+{% from "prozor.html" import zaglavlje_prozora, greske_prozora %}
+
+{% block naslov %}Soba {{ soba.broj_sobe }}{% endblock %}
+
+{% block sadrzaj %}
+<header class="gost-zaglavlje">
+    <span class="logo-znak">P</span>
+    <div>
+        <span>Porudžbine gostiju</span>
+        <h1>Soba {{ soba.broj_sobe }}</h1>
+    </div>
+</header>
+
+{% if porudzbine %}
+<section class="gost-deo">
+    <h2>Vaše porudžbine danas</h2>
+    {% for p in porudzbine %}
+    <div class="gost-porudzbina">
+        <div class="gost-porudzbina-vrh">
+            <span>{{ p.datum_vreme.strftime("%H:%M") }}</span>
+            <span class="status status-{{ p.sifra_statusa }}">{{ p.status.naziv }}</span>
+        </div>
+        <ul>
+            {% for red in p.sadrzaj %}
+            <li><span>{{ red.kolicina }} × {{ red.stavka.naziv }}</span><span>{{ (red.kolicina * red.cena)|dinari }}</span></li>
+            {% endfor %}
+        </ul>
+        {% if p.odluka and p.odluka.prihvacena and not p.isporuka %}
+        <p class="gost-napomena">Očekujte porudžbinu oko {{ p.ocekivano_vreme().strftime("%H:%M") }}.</p>
+        {% elif p.odluka and not p.odluka.prihvacena %}
+        <p class="gost-napomena odbijena">{{ p.odluka.razlog_odbijanja }}</p>
+        {% endif %}
+        <div class="gost-porudzbina-zbir"><span>Ukupno</span><strong>{{ p.ukupno()|dinari }}</strong></div>
+    </div>
+    {% endfor %}
+</section>
+{% endif %}
+
+{% set podaci = prozor.podaci if prozor else {} %}
+<form method="post" action="{{ url_for('posalji_porudzbinu', token=token) }}" id="forma-porudzbina">
+    {% for kategorija, stavke in ponuda %}
+    <section class="gost-deo">
+        <h2>{{ ikona(kategorija.ikona, 18) }} {{ kategorija.naziv }}</h2>
+        {% for s in stavke %}
+        <div class="gost-stavka">
+            {% if s.slika %}
+            <img class="gost-slika" src="{{ url_for('static', filename='slike/' + s.slika) }}" alt="">
+            {% else %}
+            <span class="gost-slika prazna">{{ ikona(kategorija.ikona, 22) }}</span>
+            {% endif %}
+            <div class="gost-stavka-tekst">
+                <strong>{{ s.naziv }}</strong>
+                {% if s.opis %}<span>{{ s.opis }}</span>{% endif %}
+                <span class="gost-cena">{{ s.cena|dinari }}</span>
+            </div>
+            <div class="kolicina" data-naziv="{{ s.naziv }}" data-cena="{{ s.cena }}">
+                <button type="button" class="kolicina-dugme" data-korak="-1" aria-label="Manje">−</button>
+                <input type="number" name="kolicina_{{ s.sifra_stavke }}" min="0" max="20" inputmode="numeric"
+                       value="{{ podaci.get('kolicina_' ~ s.sifra_stavke, '0') }}" aria-label="Količina: {{ s.naziv }}">
+                <button type="button" class="kolicina-dugme" data-korak="1" aria-label="Više">+</button>
+            </div>
+        </div>
+        {% endfor %}
+    </section>
+    {% else %}
+    <p class="prazno">Ponuda trenutno nije dostupna.</p>
+    {% endfor %}
+
+    <div class="gost-traka">
+        <button type="button" onclick="document.getElementById('prozor-porudzbina').showModal()">
+            <span class="traka-broj"></span>
+            <span>Pregled porudžbine</span>
+            <span class="traka-ukupno"></span>
+        </button>
+    </div>
+
+    <dialog id="prozor-porudzbina" class="prozor" {% if prozor %}data-otvori{% endif %}>
+        {{ zaglavlje_prozora("Vaša porudžbina") }}
+        <div class="prozor-telo">
+            {{ greske_prozora(prozor) }}
+            <ul class="pregled-porudzbine"></ul>
+            <div class="gost-porudzbina-zbir"><span>Ukupno</span><strong class="pregled-ukupno"></strong></div>
+            <div class="polje">
+                <textarea id="napomena" name="napomena" maxlength="300" rows="2" placeholder=" ">{{ podaci.napomena or '' }}</textarea>
+                <label for="napomena">Napomena</label>
+            </div>
+            <div class="red-polja">
+                <div class="polje">
+                    <input id="telefon" name="telefon" type="tel" maxlength="30" placeholder=" " value="{{ podaci.telefon or '' }}">
+                    <label for="telefon">Telefon</label>
+                </div>
+                <div class="polje">
+                    <input id="email" name="email" type="email" maxlength="100" placeholder=" " value="{{ podaci.email or '' }}">
+                    <label for="email">Email</label>
+                </div>
+            </div>
+            <button type="submit" class="dugme-prijava">Pošalji porudžbinu {{ ikona("strelica", 16) }}</button>
+        </div>
+    </dialog>
+</form>
+{% endblock %}

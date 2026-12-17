@@ -1,5 +1,5 @@
 import secrets
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import event
@@ -133,6 +133,9 @@ class Porudzbina(db.Model):
 
     def ukupno(self):
         return sum(red.kolicina * red.cena for red in self.sadrzaj)
+
+    def ocekivano_vreme(self):
+        return self.odluka.datum_vreme + timedelta(minutes=self.odluka.vreme_cekanja)
 
 
 class SadrzajPorudzbine(db.Model):

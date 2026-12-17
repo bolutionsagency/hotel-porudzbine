@@ -45,7 +45,7 @@
             <strong>Soba {{ s.broj_sobe }}</strong>
             <span>Skenirajte kod da poručite</span>
         </div>
-        <p class="qr-link">{{ qr[s.broj_sobe].link }}</p>
+        <a class="qr-link" href="{{ qr[s.broj_sobe].link }}" target="_blank">{{ qr[s.broj_sobe].link }}</a>
         <div class="dugmad">
             <button type="button" class="sporedno" onclick="window.print()">{{ ikona("stampa", 16) }} Štampaj</button>
             <form method="post" action="{{ url_for('novi_qr_kod', broj=s.broj_sobe) }}"

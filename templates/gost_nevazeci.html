@@ -1,0 +1,12 @@
+{% extends "gost_base.html" %}
+{% from "ikone.html" import ikona %}
+
+{% block naslov %}Link nije važeći{% endblock %}
+
+{% block sadrzaj %}
+<div class="gost-nevazeci">
+    <span class="kockica-ikona">{{ ikona("upozorenje", 24) }}</span>
+    <h1>Link nije važeći</h1>
+    <p>Skenirajte QR kod koji se nalazi u vašoj sobi ili se obratite recepciji.</p>
+</div>
+{% endblock %}

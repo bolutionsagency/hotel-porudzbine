@@ -66,6 +66,10 @@ document.addEventListener("DOMContentLoaded", function () {
         forma.addEventListener("submit", promeniPrekidac);
     });
     document.querySelectorAll(".zona-slike").forEach(pripremiZonuSlike);
+    const porudzbina = document.getElementById("forma-porudzbina");
+    if (porudzbina) {
+        pripremiPorudzbinu(porudzbina);
+    }
     document.querySelectorAll("dialog.prozor").forEach(function (prozor) {
         prozor.addEventListener("click", function (dogadjaj) {
             if (dogadjaj.target === prozor) {
@@ -127,3 +131,48 @@ function pripremiZonuSlike(zona) {
     });
 }
 
+function uDinarima(iznos) {
+    return iznos.toLocaleString("sr-RS", { maximumFractionDigits: 2 }) + " din";
+}
+
+function pripremiPorudzbinu(forma) {
+    const redovi = forma.querySelectorAll(".kolicina");
+
+    function osvezi() {
+        let broj = 0;
+        let ukupno = 0;
+        const pregled = forma.querySelector(".pregled-porudzbine");
+        pregled.innerHTML = "";
+        redovi.forEach(function (red) {
+            const kolicina = parseInt(red.querySelector("input").value, 10) || 0;
+            red.classList.toggle("izabrano", kolicina > 0);
+            if (kolicina > 0) {
+                const cena = parseFloat(red.dataset.cena);
+                broj += kolicina;
+                ukupno += kolicina * cena;
+                const stavka = document.createElement("li");
+                stavka.innerHTML = "<span></span><span></span>";
+                stavka.children[0].textContent = kolicina + " × " + red.dataset.naziv;
+                stavka.children[1].textContent = uDinarima(kolicina * cena);
+                pregled.appendChild(stavka);
+            }
+        });
+        forma.querySelector(".gost-traka").classList.toggle("vidljiva", broj > 0);
+        forma.querySelector(".traka-broj").textContent = broj;
+        forma.querySelector(".traka-ukupno").textContent = uDinarima(ukupno);
+        forma.querySelector(".pregled-ukupno").textContent = uDinarima(ukupno);
+    }
+
+    redovi.forEach(function (red) {
+        const polje = red.querySelector("input");
+        red.querySelectorAll(".kolicina-dugme").forEach(function (dugme) {
+            dugme.addEventListener("click", function () {
+                const nova = (parseInt(polje.value, 10) || 0) + parseInt(dugme.dataset.korak, 10);
+                polje.value = Math.min(20, Math.max(0, nova));
+                osvezi();
+            });
+        });
+        polje.addEventListener("input", osvezi);
+    });
+    osvezi();
+}

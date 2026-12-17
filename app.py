@@ -8,8 +8,10 @@ from flask import Flask, render_template, request, redirect, url_for, flash, ses
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 
-from models import (db, Zaposleni, Kategorija, Stavka, Soba, QRKod, novi_token, MENADZER, RECEPCIONER,
-                    IKONE_KATEGORIJA)
+from datetime import datetime
+
+from models import (db, Zaposleni, Kategorija, Stavka, Soba, QRKod, Porudzbina, SadrzajPorudzbine, novi_token,
+                    MENADZER, RECEPCIONER, IKONE_KATEGORIJA, NA_CEKANJU)
 
 # folder instance je uvek pored app.py, iz kog god foldera da se aplikacija pokrene
 FOLDER_APLIKACIJE = os.path.dirname(os.path.abspath(__file__))
@@ -107,6 +109,88 @@ def u_dinarima(iznos):
     else:
         tekst = f"{iznos:,.2f}".replace(",", " ").replace(".", ",").replace(" ", ".")
     return f"{tekst} din"
+
+
+def soba_po_tokenu(token):
+    # PR1 i PR9: važi samo aktivan kod, stari kod posle zamene više ne otvara ponudu
+    kod = QRKod.query.filter_by(token=token, aktivan=True).first()
+    return kod.soba if kod else None
+
+
+def prikazi_ponudu(soba, token, prozor=None):
+    ponuda = []
+    for kategorija in Kategorija.query.order_by(Kategorija.naziv).all():
+        # PR2: gost vidi samo stavke koje su u ponudi
+        stavke = [s for s in kategorija.stavke if s.aktivna]
+        if stavke:
+            ponuda.append((kategorija, sorted(stavke, key=lambda s: s.naziv)))
+    pocetak_dana = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+    porudzbine = (Porudzbina.query.filter(Porudzbina.broj_sobe == soba.broj_sobe,
+                                          Porudzbina.datum_vreme >= pocetak_dana)
+                  .order_by(Porudzbina.datum_vreme.desc()).all())
+    return render_template("gost.html", soba=soba, token=token, ponuda=ponuda, porudzbine=porudzbine,
+                           prozor=prozor)
+
+
+@app.route("/soba/<token>")
+def gost(token):
+    soba = soba_po_tokenu(token)
+    if soba is None:
+        return render_template("gost_nevazeci.html"), 404
+    return prikazi_ponudu(soba, token)
+
+
+@app.route("/soba/<token>/porudzbina", methods=["POST"])
+def posalji_porudzbinu(token):
+    soba = soba_po_tokenu(token)
+    if soba is None:
+        return render_template("gost_nevazeci.html"), 404
+
+    greske = []
+    izabrane = []
+    for kljuc, vrednost in request.form.items():
+        if not kljuc.startswith("kolicina_") or not vrednost.strip():
+            continue
+        try:
+            kolicina = int(vrednost)
+            stavka = db.session.get(Stavka, int(kljuc.removeprefix("kolicina_")))
+        except ValueError:
+            greske.append("Količina mora biti ceo broj.")
+            continue
+        if kolicina == 0:
+            continue
+        if stavka is None or not stavka.aktivna:
+            greske.append("Jedna od izabranih stavki više nije u ponudi.")
+        elif kolicina < 1 or kolicina > 20:
+            greske.append(f"Količina za „{stavka.naziv}“ mora biti od 1 do 20.")
+        else:
+            izabrane.append((stavka, kolicina))
+    # PR3
+    if not greske and not izabrane:
+        greske.append("Izaberite bar jednu stavku.")
+
+    napomena = request.form.get("napomena", "").strip()
+    telefon = request.form.get("telefon", "").strip()
+    email = request.form.get("email", "").strip()
+    if len(napomena) > 300:
+        greske.append("Napomena može imati najviše 300 znakova.")
+    if len(telefon) > 30:
+        greske.append("Telefon može imati najviše 30 znakova.")
+    if email and ("@" not in email or len(email) > 100):
+        greske.append("Email adresa nije ispravna.")
+
+    if greske:
+        return prikazi_ponudu(soba, token, {"podaci": request.form, "greske": greske})
+
+    # PR4: nova porudžbina je na čekanju, a cena se pamti onakva kakva je sada
+    porudzbina = Porudzbina(soba=soba, sifra_statusa=NA_CEKANJU, napomena=napomena or None,
+                            telefon=telefon or None, email=email or None)
+    for stavka, kolicina in izabrane:
+        porudzbina.sadrzaj.append(SadrzajPorudzbine(stavka=stavka, kolicina=kolicina, cena=stavka.cena))
+    db.session.add(porudzbina)
+    db.session.commit()
+    flash("Porudžbina je poslata. Recepcija će je uskoro potvrditi.", "uspeh")
+    return redirect(url_for("gost", token=token))
 
 
 @app.route("/")
