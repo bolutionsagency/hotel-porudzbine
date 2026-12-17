@@ -227,6 +227,8 @@ svg {
 }
 
 .dodaj {
+    padding: 0;
+    border: none;
     display: grid;
     place-items: center;
     width: 32px;
@@ -923,4 +925,50 @@ main.prijava {
 .izbor-ikone small {
     color: var(--tekst-slabiji);
     font-size: 11px;
+}
+
+.lista tr.otvara {
+    cursor: pointer;
+}
+
+.prozor {
+    width: min(560px, calc(100% - 32px));
+    padding: 0;
+    border: 1px solid var(--linija);
+    border-radius: var(--zaobljenje-okvir);
+    background: var(--povrsina);
+    color: var(--tekst);
+    box-shadow: 0 8px 30px -8px rgba(14, 27, 29, 0.25), 0 2px 8px -2px rgba(14, 27, 29, 0.12);
+}
+
+.prozor[open] {
+    animation: uspon 220ms ease both;
+}
+
+.prozor::backdrop {
+    background: rgba(14, 27, 29, 0.35);
+    backdrop-filter: blur(6px);
+}
+
+.prozor-zaglavlje {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 20px 24px 0;
+}
+
+.prozor-zaglavlje h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.prozor .forma-prozor {
+    max-width: none;
+    padding: 20px 24px 24px;
+}
+
+.prozor .greska-linija {
+    margin: 0;
 }

@@ -8,7 +8,9 @@
 <div class="zaglavlje-strane">
     <span class="kockica-ikona">{{ ikona(kategorija.ikona, 22) }}</span>
     <h1>{{ kategorija.naziv }}</h1>
-    <a class="dodaj" href="{{ url_for('stavka_forma', kategorija=kategorija.sifra_kategorije) }}" title="Nova stavka" aria-label="Nova stavka">{{ ikona("plus") }}</a>
+    <button type="button" class="dodaj" title="Nova stavka" aria-label="Nova stavka" onclick="otvoriStavku(this)"
+            data-naslov="Nova stavka" data-akcija="{{ url_for('stavka_forma') }}"
+            data-kategorija="{{ kategorija.sifra_kategorije }}">{{ ikona("plus") }}</button>
 </div>
 
 <form class="alatke" method="get">
@@ -30,7 +32,10 @@
     </thead>
     <tbody>
         {% for s in stavke %}
-        <tr {% if not s.aktivna %}class="neaktivan"{% endif %}>
+        <tr class="otvara{% if not s.aktivna %} neaktivan{% endif %}" onclick="otvoriStavku(this)"
+            data-naslov="{{ s.naziv }}" data-akcija="{{ url_for('stavka_forma', sifra=s.sifra_stavke) }}"
+            data-naziv="{{ s.naziv }}" data-cena="{{ s.cena|broj }}" data-opis="{{ s.opis or '' }}"
+            data-kategorija="{{ s.sifra_kategorije }}">
             <td>
                 <span class="ime-reda">{{ s.naziv }}</span>
                 {% if s.opis %}<span class="sporedni-red">{{ s.opis }}</span>{% endif %}
@@ -40,9 +45,7 @@
                 {% if s.aktivna %}<span class="oznaka">U ponudi</span>
                 {% else %}<span class="oznaka ugasena">Isključena</span>{% endif %}
             </td>
-            <td class="akcije">
-                <a class="ikona-dugme" href="{{ url_for('stavka_forma', sifra=s.sifra_stavke) }}"
-                   title="Izmeni" aria-label="Izmeni">{{ ikona("olovka") }}</a>
+            <td class="akcije" onclick="event.stopPropagation()">
                 <form method="post" action="{{ url_for('promeni_aktivnost_stavke', sifra=s.sifra_stavke) }}">
                     <button type="submit" class="ikona-dugme"
                             title="{% if s.aktivna %}Isključi iz ponude{% else %}Vrati u ponudu{% endif %}"
@@ -62,4 +65,50 @@
 {% else %}
 <p class="prazno">U ovoj kategoriji još nema stavki.</p>
 {% endif %}
+
+{% set podaci = prozor.podaci if prozor else {} %}
+<dialog id="prozor-stavka" class="prozor" {% if prozor %}data-otvori{% endif %}>
+    <div class="prozor-zaglavlje">
+        <h2>{% if prozor and prozor.stavka %}{{ prozor.stavka.naziv }}{% elif prozor %}Nova stavka{% endif %}</h2>
+        <button type="button" class="ikona-dugme" title="Zatvori" aria-label="Zatvori"
+                onclick="this.closest('dialog').close()">{{ ikona("zatvori") }}</button>
+    </div>
+    <form method="post" class="forma-prozor" action="{{ prozor.akcija if prozor else '' }}">
+        {% if prozor %}
+        {% for greska in prozor.greske %}
+        <p class="greska-linija" role="alert">{{ ikona("upozorenje", 15) }} {{ greska }}</p>
+        {% endfor %}
+        {% endif %}
+        <div class="red-polja">
+            <div class="polje">
+                <input id="naziv" name="naziv" maxlength="100" placeholder=" " value="{{ podaci.naziv or '' }}" required>
+                <label for="naziv">Naziv</label>
+            </div>
+            <div class="polje">
+                <select id="sifra_kategorije" name="sifra_kategorije">
+                    {% for k in kategorije %}
+                    <option value="{{ k.sifra_kategorije }}"
+                            {% if k.sifra_kategorije|string == (podaci.sifra_kategorije or kategorija.sifra_kategorije)|string %}selected{% endif %}>{{ k.naziv }}</option>
+                    {% endfor %}
+                </select>
+                <label for="sifra_kategorije">Kategorija</label>
+            </div>
+        </div>
+        <div class="red-polja">
+            <div class="polje polje-jedinica">
+                <input id="cena" name="cena" inputmode="decimal" placeholder=" " value="{{ podaci.cena or '' }}" required>
+                <label for="cena">Cena</label>
+                <span class="jedinica">din</span>
+            </div>
+        </div>
+        <div class="polje">
+            <textarea id="opis" name="opis" maxlength="300" rows="3" placeholder=" ">{{ podaci.opis or '' }}</textarea>
+            <label for="opis">Opis</label>
+        </div>
+        <div class="dugmad">
+            <button type="button" class="sporedno" onclick="this.closest('dialog').close()">Odustani</button>
+            <button type="submit">Sačuvaj</button>
+        </div>
+    </form>
+</dialog>
 {% endblock %}

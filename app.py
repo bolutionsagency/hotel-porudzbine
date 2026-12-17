@@ -53,6 +53,11 @@ def broj_stavki(broj):
     return f"{broj} stavki"
 
 
+@app.template_filter("broj")
+def za_polje(iznos):
+    return f"{float(iznos):g}".replace(".", ",")
+
+
 @app.template_filter("dinari")
 def u_dinarima(iznos):
     if iznos == int(iznos):
@@ -217,22 +222,14 @@ def promeni_aktivnost_zaposlenog(sifra):
     return redirect(url_for("zaposleni"))
 
 
-@app.route("/stavke/nova", methods=["GET", "POST"])
-@app.route("/stavke/<int:sifra>/izmena", methods=["GET", "POST"])
+@app.route("/stavke/nova", methods=["POST"])
+@app.route("/stavke/<int:sifra>/izmena", methods=["POST"])
 @prijava_obavezna
 @samo_menadzer
 def stavka_forma(sifra=None):
     stavka = None
     if sifra is not None:
         stavka = db.get_or_404(Stavka, sifra)
-    kategorije = Kategorija.query.order_by(Kategorija.naziv).all()
-
-    if request.method == "GET":
-        if stavka:
-            podaci = stavka
-        else:
-            podaci = {"sifra_kategorije": request.args.get("kategorija", type=int)}
-        return render_template("stavka_forma.html", stavka=stavka, podaci=podaci, kategorije=kategorije)
 
     naziv = request.form.get("naziv", "").strip()
     opis = request.form.get("opis", "").strip()
@@ -261,9 +258,13 @@ def stavka_forma(sifra=None):
         greske.append("Izaberite kategoriju.")
 
     if greske:
-        for greska in greske:
-            flash(greska, "greska")
-        return render_template("stavka_forma.html", stavka=stavka, podaci=request.form, kategorije=kategorije)
+        # stranica kategorije se prikazuje ponovo, sa otvorenim prozorom i upisanim podacima
+        povratak = stavka.kategorija if stavka else kategorija
+        if povratak is None:
+            flash("Izaberite kategoriju.", "greska")
+            return redirect(url_for("kategorije"))
+        prozor = {"akcija": request.path, "stavka": stavka, "podaci": request.form, "greske": greske}
+        return prikazi_kategoriju(povratak, prozor)
 
     if stavka is None:
         stavka = Stavka()
@@ -320,13 +321,18 @@ def kategorije():
 @prijava_obavezna
 @samo_menadzer
 def kategorija(sifra):
-    kategorija = db.get_or_404(Kategorija, sifra)
+    return prikazi_kategoriju(db.get_or_404(Kategorija, sifra))
+
+
+def prikazi_kategoriju(kategorija, prozor=None):
     pretraga = request.args.get("pretraga", "").strip()
-    upit = Stavka.query.filter_by(sifra_kategorije=sifra)
+    upit = Stavka.query.filter_by(sifra_kategorije=kategorija.sifra_kategorije)
     if pretraga:
         upit = upit.filter(Stavka.naziv.ilike(f"%{pretraga}%"))
     lista = upit.order_by(Stavka.naziv).all()
-    return render_template("kategorija.html", kategorija=kategorija, stavke=lista, pretraga=pretraga)
+    kategorije = Kategorija.query.order_by(Kategorija.naziv).all()
+    return render_template("kategorija.html", kategorija=kategorija, stavke=lista, pretraga=pretraga,
+                           kategorije=kategorije, prozor=prozor)
 
 
 @app.route("/kategorije/nova", methods=["GET", "POST"])
