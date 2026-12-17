@@ -11,7 +11,7 @@ function prikaziLozinku(dugme) {
 
 function otvoriProzor(izvor) {
     const prozor = document.getElementById(izvor.dataset.prozor);
-    const forma = prozor.querySelector("form");
+    const forma = prozor.querySelector("form.forma-prozor");
     forma.action = izvor.dataset.akcija;
     prozor.querySelector("h2").textContent = izvor.dataset.naslov;
     forma.querySelectorAll('input:not([type="radio"]):not([type="hidden"]), textarea').forEach(function (polje) {
@@ -35,7 +35,9 @@ function otvoriProzor(izvor) {
     prozor.querySelectorAll(".greska-linija").forEach(function (greska) {
         greska.remove();
     });
-    prozor.showModal();
+    if (!prozor.open) {
+        prozor.showModal();
+    }
     forma.querySelector("input:not([type=\"hidden\"])").focus();
 }
 

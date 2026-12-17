@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% from "ikone.html" import ikona %}
+{% from "prozor.html" import zaglavlje_prozora, greske_prozora, dugmad_prozora %}
+
+{% block naslov %}Ponuda{% endblock %}
+
+{% block sadrzaj %}
+<div class="zaglavlje-strane">
+    <h1>Ponuda</h1>
+    <button type="button" class="dodaj" title="Nova stavka" aria-label="Nova stavka" onclick="otvoriProzor(this)"
+            data-prozor="prozor-stavka" data-naslov="Nova stavka" data-akcija="{{ url_for('stavka_forma') }}"
+            data-polje-sifra_kategorije="{{ sifra_kategorije or (kategorije[0].sifra_kategorije if kategorije else '') }}">{{ ikona("plus") }}</button>
+    <button type="button" class="sporedno dugme-kategorije" onclick="document.getElementById('prozor-kategorije').showModal()">
+        {{ ikona("kategorije", 16) }} Kategorije
+    </button>
+</div>
+
+<form class="alatke" method="get">
+    <label class="pretraga">
+        {{ ikona("lupa", 16) }}
+        <input type="search" name="pretraga" value="{{ pretraga }}" placeholder="Pretraga po nazivu" aria-label="Pretraga po nazivu">
+    </label>
+    <select name="kategorija" aria-label="Kategorija" onchange="this.form.submit()">
+        <option value="">Sve kategorije</option>
+        {% for k in kategorije %}
+        <option value="{{ k.sifra_kategorije }}" {% if k.sifra_kategorije == sifra_kategorije %}selected{% endif %}>{{ k.naziv }}</option>
+        {% endfor %}
+    </select>
+    <select name="stanje" aria-label="Stanje" onchange="this.form.submit()">
+        <option value="">Sve stavke</option>
+        <option value="aktivne" {% if stanje == "aktivne" %}selected{% endif %}>U ponudi</option>
+        <option value="iskljucene" {% if stanje == "iskljucene" %}selected{% endif %}>Isključene</option>
+    </select>
+    <span class="brojac">{{ stavke|length|stavki }}{% if iskljucenih %} · {{ iskljucenih }} isključeno{% endif %}</span>
+</form>
+
+<div class="kartice-stavki">
+    {% for s in stavke %}
+    <div class="kartica-stavke{% if not s.aktivna %} neaktivan{% endif %}" onclick="otvoriProzor(this)"
+         data-prozor="prozor-stavka" data-naslov="{{ s.naziv }}" data-akcija="{{ url_for('stavka_forma', sifra=s.sifra_stavke) }}"
+         data-polje-naziv="{{ s.naziv }}" data-polje-cena="{{ s.cena|broj }}" data-polje-opis="{{ s.opis or '' }}"
+         data-polje-sifra_kategorije="{{ s.sifra_kategorije }}"
+         data-slika="{{ url_for('static', filename='slike/' + s.slika) if s.slika else '' }}">
+        {% if s.slika %}
+        <div class="kartica-slika" style="background-image: url('{{ url_for('static', filename='slike/' + s.slika) }}')"></div>
+        {% else %}
+        <div class="kartica-slika bez-slike">{{ ikona("slika", 22) }}</div>
+        {% endif %}
+        <div class="kartica-telo">
+            <span class="kartica-kategorija">{{ ikona(s.kategorija.ikona, 14) }} {{ s.kategorija.naziv }}</span>
+            <strong>{{ s.naziv }}</strong>
+            {% if s.opis %}<p>{{ s.opis }}</p>{% endif %}
+            <span class="kartica-cena">{{ s.cena|dinari }}</span>
+        </div>
+        <div class="kartica-dno" onclick="event.stopPropagation()">
+            <form method="post" action="{{ url_for('promeni_aktivnost_stavke', sifra=s.sifra_stavke) }}"
+                  class="forma-prekidac" data-ukljuceno="U ponudi" data-iskljuceno="Isključena">
+                <button type="submit" class="prekidac" role="switch" aria-checked="{{ 'true' if s.aktivna else 'false' }}"
+                        aria-label="U ponudi: {{ s.naziv }}"><span></span></button>
+                <span class="prekidac-tekst">{% if s.aktivna %}U ponudi{% else %}Isključena{% endif %}</span>
+            </form>
+            <form method="post" action="{{ url_for('obrisi_stavku', sifra=s.sifra_stavke) }}"
+                  onsubmit="return confirm('Obrisati stavku {{ s.naziv }}?');">
+                <button type="submit" class="ikona-dugme opasno" title="Obriši" aria-label="Obriši">{{ ikona("kanta") }}</button>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <p class="prazno">{% if pretraga or sifra_kategorije or stanje %}Nijedna stavka ne odgovara izboru.{% else %}Još nema stavki.{% endif %}</p>
+    {% endfor %}
+</div>
+
+{% set podaci = prozor.podaci if prozor else {} %}
+<dialog id="prozor-stavka" class="prozor" {% if prozor %}data-otvori{% endif %}>
+    {{ zaglavlje_prozora(prozor.stavka.naziv if prozor and prozor.stavka else "Nova stavka") }}
+    <form method="post" class="forma-prozor" action="{{ prozor.akcija if prozor else '' }}" enctype="multipart/form-data">
+        {{ greske_prozora(prozor) }}
+        <div class="red-polja">
+            <div class="polje">
+                <input id="naziv" name="naziv" maxlength="100" placeholder=" " value="{{ podaci.naziv or '' }}" required>
+                <label for="naziv">Naziv</label>
+            </div>
+            <div class="polje">
+                <select id="sifra_kategorije" name="sifra_kategorije">
+                    {% for k in kategorije %}
+                    <option value="{{ k.sifra_kategorije }}"
+                            {% if k.sifra_kategorije|string == podaci.sifra_kategorije|string %}selected{% endif %}>{{ k.naziv }}</option>
+                    {% endfor %}
+                </select>
+                <label for="sifra_kategorije">Kategorija</label>
+            </div>
+        </div>
+        <div class="red-polja">
+            <div class="polje polje-jedinica">
+                <input id="cena" name="cena" inputmode="decimal" placeholder=" " value="{{ podaci.cena or '' }}" required>
+                <label for="cena">Cena</label>
+                <span class="jedinica">din</span>
+            </div>
+        </div>
+        <div class="polje">
+            <textarea id="opis" name="opis" maxlength="300" rows="3" placeholder=" ">{{ podaci.opis or '' }}</textarea>
+            <label for="opis">Opis</label>
+        </div>
+        {% set postojeca = prozor.stavka.slika if prozor and prozor.stavka else None %}
+        <div class="zona-slike{% if postojeca %} ima-sliku{% endif %}">
+            <img class="slika-prikaz" alt="" src="{{ url_for('static', filename='slike/' + postojeca) if postojeca else '' }}">
+            <div class="zona-tekst">
+                {{ ikona("slika", 26) }}
+                <strong>Prevucite sliku ovde</strong>
+                <span>ili kliknite da izaberete, JPG, PNG ili WEBP do 3 MB</span>
+            </div>
+            <button type="button" class="ikona-dugme ukloni-sliku" title="Ukloni sliku" aria-label="Ukloni sliku">{{ ikona("zatvori", 16) }}</button>
+            <input type="file" name="slika" accept=".jpg,.jpeg,.png,.webp" hidden>
+            <input type="hidden" name="ukloni_sliku" value="">
+        </div>
+        {{ dugmad_prozora() }}
+    </form>
+</dialog>
+
+{% set podaci_kategorije = prozor_kategorije.podaci if prozor_kategorije else {} %}
+<dialog id="prozor-kategorije" class="prozor" {% if otvori_kategorije %}data-otvori{% endif %}>
+    {{ zaglavlje_prozora("Kategorije") }}
+    <div class="prozor-telo">
+        <ul class="spisak-kategorija">
+            {% for k in kategorije %}
+            <li>
+                <span class="kategorija-ikona">{{ ikona(k.ikona, 16) }}</span>
+                <span class="kategorija-naziv">{{ k.naziv }}</span>
+                <span class="kategorija-broj">{{ k.stavke|length|stavki }}</span>
+                <button type="button" class="ikona-dugme" title="Izmeni" aria-label="Izmeni" onclick="otvoriProzor(this)"
+                        data-prozor="prozor-kategorije" data-naslov="Kategorije" data-izmena="da"
+                        data-akcija="{{ url_for('kategorija_forma', sifra=k.sifra_kategorije) }}"
+                        data-polje-naziv="{{ k.naziv }}" data-polje-ikona="{{ k.ikona }}">{{ ikona("olovka", 16) }}</button>
+                <form method="post" action="{{ url_for('obrisi_kategoriju', sifra=k.sifra_kategorije) }}"
+                      onsubmit="return confirm('Obrisati kategoriju {{ k.naziv }}?');">
+                    <button type="submit" class="ikona-dugme opasno" title="Obriši" aria-label="Obriši">{{ ikona("zatvori", 16) }}</button>
+                </form>
+            </li>
+            {% endfor %}
+        </ul>
+        <form method="post" class="forma-prozor forma-kategorije"
+              action="{{ prozor_kategorije.akcija if prozor_kategorije else url_for('kategorija_forma') }}">
+            <h3 data-izmena="Izmena kategorije" data-novo="Nova kategorija">{% if prozor_kategorije and prozor_kategorije.izmena %}Izmena kategorije{% else %}Nova kategorija{% endif %}</h3>
+            {{ greske_prozora(prozor_kategorije) }}
+            <div class="polje">
+                <input id="naziv_kategorije" name="naziv" maxlength="50" placeholder=" " value="{{ podaci_kategorije.naziv or '' }}" required>
+                <label for="naziv_kategorije">Naziv</label>
+            </div>
+            <fieldset class="izbor-ikone">
+                {% for kljuc, opis in ikone.items() %}
+                <label title="{{ opis }}">
+                    <input type="radio" name="ikona" value="{{ kljuc }}" {% if kljuc == (podaci_kategorije.ikona or "ostalo") %}checked{% endif %}>
+                    <span>{{ ikona(kljuc, 20) }}</span>
+                    <small>{{ opis }}</small>
+                </label>
+                {% endfor %}
+            </fieldset>
+            <div class="dugmad">
+                <button type="button" class="sporedno" onclick="otvoriProzor(this)" data-prozor="prozor-kategorije"
+                        data-naslov="Kategorije" data-akcija="{{ url_for('kategorija_forma') }}" data-polje-ikona="ostalo">Nova</button>
+                <button type="submit">Sačuvaj</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+{% endblock %}

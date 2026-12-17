@@ -57,7 +57,7 @@ def obrisi_sliku(ime):
 @app.errorhandler(413)
 def prevelik_zahtev(greska):
     flash("Slika je prevelika. Najveća dozvoljena veličina je 3 MB.", "greska")
-    return redirect(request.referrer or url_for("kategorije"))
+    return redirect(request.referrer or url_for("ponuda"))
 
 
 def prijava_obavezna(funkcija):
@@ -508,13 +508,9 @@ def stavka_forma(sifra=None):
             greske.append("Slika je prevelika. Najveća dozvoljena veličina je 3 MB.")
 
     if greske:
-        # stranica kategorije se prikazuje ponovo, sa otvorenim prozorom i upisanim podacima
-        povratak = stavka.kategorija if stavka else kategorija
-        if povratak is None:
-            flash("Izaberite kategoriju.", "greska")
-            return redirect(url_for("kategorije"))
+        # ponuda se prikazuje ponovo, sa otvorenim prozorom i upisanim podacima
         prozor = {"akcija": request.path, "stavka": stavka, "podaci": request.form, "greske": greske}
-        return prikazi_kategoriju(povratak, prozor)
+        return prikazi_ponudu_menadzeru(prozor_stavke=prozor)
 
     if stavka is None:
         stavka = Stavka()
@@ -536,7 +532,7 @@ def stavka_forma(sifra=None):
         stavka.slika = None
     db.session.commit()
     flash(f"Stavka „{naziv}“ je sačuvana.", "uspeh")
-    return redirect(url_for("kategorija", sifra=kategorija.sifra_kategorije))
+    return redirect(url_for("ponuda"))
 
 
 @app.route("/stavke/<int:sifra>/aktivnost", methods=["POST"])
@@ -549,7 +545,7 @@ def promeni_aktivnost_stavke(sifra):
     # prekidač šalje zahtev iz skripte i dobija samo novo stanje, bez ponovnog učitavanja strane
     if request.headers.get("X-Requested-With") == "fetch":
         return jsonify(ukljuceno=stavka.aktivna)
-    return redirect(url_for("kategorija", sifra=stavka.sifra_kategorije))
+    return redirect(url_for("ponuda"))
 
 
 @app.route("/stavke/<int:sifra>/brisanje", methods=["POST"])
@@ -557,7 +553,6 @@ def promeni_aktivnost_stavke(sifra):
 @samo_menadzer
 def obrisi_stavku(sifra):
     stavka = db.get_or_404(Stavka, sifra)
-    sifra_kategorije = stavka.sifra_kategorije
     # PR7
     if stavka.sadrzaj:
         flash(f"Stavka „{stavka.naziv}“ je već poručivana i ne može da se obriše. Možete da je isključite iz ponude.",
@@ -567,37 +562,37 @@ def obrisi_stavku(sifra):
         db.session.delete(stavka)
         db.session.commit()
         flash(f"Stavka „{stavka.naziv}“ je obrisana.", "uspeh")
-    return redirect(url_for("kategorija", sifra=sifra_kategorije))
+    return redirect(url_for("ponuda"))
 
 
-@app.route("/kategorije")
+@app.route("/ponuda")
 @prijava_obavezna
 @samo_menadzer
-def kategorije():
-    return prikazi_kategorije()
+def ponuda():
+    return prikazi_ponudu_menadzeru()
 
 
-def prikazi_kategorije(prozor=None):
-    lista = Kategorija.query.order_by(Kategorija.naziv).all()
-    return render_template("kategorije.html", kategorije=lista, ikone=IKONE_KATEGORIJA, prozor=prozor)
-
-
-@app.route("/kategorije/<int:sifra>")
-@prijava_obavezna
-@samo_menadzer
-def kategorija(sifra):
-    return prikazi_kategoriju(db.get_or_404(Kategorija, sifra))
-
-
-def prikazi_kategoriju(kategorija, prozor=None):
+def prikazi_ponudu_menadzeru(prozor_stavke=None, prozor_kategorije=None):
     pretraga = request.args.get("pretraga", "").strip()
-    upit = Stavka.query.filter_by(sifra_kategorije=kategorija.sifra_kategorije)
+    sifra_kategorije = request.args.get("kategorija", type=int)
+    stanje = request.args.get("stanje", "")
+    upit = Stavka.query
     if pretraga:
         upit = upit.filter(Stavka.naziv.ilike(f"%{pretraga}%"))
-    lista = upit.order_by(Stavka.naziv).all()
+    if sifra_kategorije:
+        upit = upit.filter_by(sifra_kategorije=sifra_kategorije)
+    if stanje == "aktivne":
+        upit = upit.filter_by(aktivna=True)
+    elif stanje == "iskljucene":
+        upit = upit.filter_by(aktivna=False)
+    stavke = upit.order_by(Stavka.naziv).all()
     kategorije = Kategorija.query.order_by(Kategorija.naziv).all()
-    return render_template("kategorija.html", kategorija=kategorija, stavke=lista, pretraga=pretraga,
-                           kategorije=kategorije, prozor=prozor)
+    iskljucenih = Stavka.query.filter_by(aktivna=False).count()
+    otvori_kategorije = prozor_kategorije is not None or request.args.get("panel") == "kategorije"
+    return render_template("ponuda.html", stavke=stavke, kategorije=kategorije, ikone=IKONE_KATEGORIJA,
+                           pretraga=pretraga, sifra_kategorije=sifra_kategorije, stanje=stanje,
+                           iskljucenih=iskljucenih, prozor=prozor_stavke, prozor_kategorije=prozor_kategorije,
+                           otvori_kategorije=otvori_kategorije)
 
 
 @app.route("/kategorije/nova", methods=["POST"])
@@ -624,9 +619,8 @@ def kategorija_forma(sifra=None):
         greska = "Izaberite ikonu."
 
     if greska:
-        naslov = kategorija.naziv if kategorija else "Nova kategorija"
-        return prikazi_kategorije({"akcija": request.path, "naslov": naslov, "podaci": request.form,
-                                   "greske": [greska]})
+        return prikazi_ponudu_menadzeru(prozor_kategorije={"akcija": request.path, "izmena": kategorija is not None,
+                                                           "podaci": request.form, "greske": [greska]})
 
     if kategorija is None:
         kategorija = Kategorija()
@@ -635,7 +629,7 @@ def kategorija_forma(sifra=None):
     kategorija.ikona = ikona
     db.session.commit()
     flash(f"Kategorija „{naziv}“ je sačuvana.", "uspeh")
-    return redirect(url_for("kategorije"))
+    return redirect(url_for("ponuda", panel="kategorije"))
 
 
 @app.route("/kategorije/<int:sifra>/brisanje", methods=["POST"])
@@ -645,11 +639,11 @@ def obrisi_kategoriju(sifra):
     kategorija = db.get_or_404(Kategorija, sifra)
     if kategorija.stavke:
         flash(f"Kategorija „{kategorija.naziv}“ ima stavke i ne može da se obriše.", "greska")
-        return redirect(url_for("kategorije"))
+        return redirect(url_for("ponuda", panel="kategorije"))
     db.session.delete(kategorija)
     db.session.commit()
     flash(f"Kategorija „{kategorija.naziv}“ je obrisana.", "uspeh")
-    return redirect(url_for("kategorije"))
+    return redirect(url_for("ponuda", panel="kategorije"))
 
 
 if __name__ == "__main__":
