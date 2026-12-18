@@ -81,3 +81,10 @@ def test_statistika_racuna_samo_prihvacene_i_isporucene(klijent):
     assert "<span>Porudžbine</span><strong>5</strong>" in html
     odgovor = klijent.get("/statistika?od=2026-12-20&do=2026-12-01", follow_redirects=True)
     assert any("datum od ne sme biti posle datuma do" in poruka for poruka in poruke(odgovor))
+
+
+def test_pretraga_ne_razlikuje_velika_i_mala_slova_sa_kvacicama(klijent):
+    prijavi_menadzera(klijent)
+    for tekst in ["čaša", "ČAŠA", "palačinke"]:
+        html = klijent.get(f"/ponuda?pretraga={tekst}").get_data(as_text=True)
+        assert "Čaša crnog vina" in html or "Palačinke sa eurokremom" in html

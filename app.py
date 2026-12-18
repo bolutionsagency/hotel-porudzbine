@@ -661,8 +661,6 @@ def prikazi_ponudu_menadzeru(prozor_stavke=None, prozor_kategorije=None):
     sifra_kategorije = request.args.get("kategorija", type=int)
     stanje = request.args.get("stanje", "")
     upit = Stavka.query
-    if pretraga:
-        upit = upit.filter(Stavka.naziv.ilike(f"%{pretraga}%"))
     if sifra_kategorije:
         upit = upit.filter_by(sifra_kategorije=sifra_kategorije)
     if stanje == "aktivne":
@@ -670,6 +668,9 @@ def prikazi_ponudu_menadzeru(prozor_stavke=None, prozor_kategorije=None):
     elif stanje == "iskljucene":
         upit = upit.filter_by(aktivna=False)
     stavke = upit.order_by(Stavka.naziv).all()
+    # SQLite ne razlikuje velika i mala slova samo za slova bez kvačica, pa se pretraga radi u Pythonu
+    if pretraga:
+        stavke = [s for s in stavke if pretraga.lower() in s.naziv.lower()]
     kategorije = Kategorija.query.order_by(Kategorija.naziv).all()
     iskljucenih = Stavka.query.filter_by(aktivna=False).count()
     otvori_kategorije = prozor_kategorije is not None or request.args.get("panel") == "kategorije"
