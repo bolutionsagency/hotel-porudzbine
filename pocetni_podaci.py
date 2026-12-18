@@ -34,7 +34,7 @@ def isporuci(p, zaposleni, posle):
     p.sifra_statusa = ISPORUCENA
 
 
-with app.app_context():
+def napuni_bazu():
     db.drop_all()
     db.create_all()
 
@@ -123,6 +123,10 @@ with app.app_context():
 
     db.session.commit()
 
-    print("Baza je napravljena i popunjena početnim podacima.")
-    for soba in Soba.query.order_by(Soba.broj_sobe).all():
-        print(f"Soba {soba.broj_sobe}: token {soba.aktivan_qr().token}")
+
+if __name__ == "__main__":
+    with app.app_context():
+        napuni_bazu()
+        print("Baza je napravljena i popunjena početnim podacima.")
+        for soba in Soba.query.order_by(Soba.broj_sobe).all():
+            print(f"Soba {soba.broj_sobe}: token {soba.aktivan_qr().token}")

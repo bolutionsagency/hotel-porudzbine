@@ -18,8 +18,8 @@ FOLDER_APLIKACIJE = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__, instance_path=os.path.join(FOLDER_APLIKACIJE, "instance"))
 # ključ za sesiju se zadaje kroz promenljivu okruženja, a ovaj služi za lokalni rad
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "lokalni-kljuc-za-razvoj")
-# baza je fajl hotel.db u folderu instance
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///hotel.db"
+# baza je fajl hotel.db u folderu instance, a testovi zadaju svoju preko promenljive BAZA
+app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("BAZA", "sqlite:///hotel.db")
 db.init_app(app)
 
 FOLDER_SLIKE = os.path.join(FOLDER_APLIKACIJE, "static", "slike")
