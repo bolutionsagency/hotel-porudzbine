@@ -8,7 +8,7 @@ from flask import Flask, render_template, request, redirect, url_for, flash, ses
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 
-from datetime import datetime
+from datetime import datetime, date, timedelta
 
 from models import (db, Zaposleni, Kategorija, Stavka, Soba, QRKod, Porudzbina, SadrzajPorudzbine, Odluka, Isporuka,
                     novi_token, MENADZER, RECEPCIONER, IKONE_KATEGORIJA, NA_CEKANJU, PRIHVACENA, ODBIJENA, ISPORUCENA)
@@ -728,6 +728,56 @@ def obrisi_kategoriju(sifra):
     db.session.commit()
     flash(f"Kategorija „{kategorija.naziv}“ je obrisana.", "uspeh")
     return redirect(url_for("ponuda", panel="kategorije"))
+
+
+def procitaj_datum(tekst):
+    try:
+        return datetime.strptime(tekst, "%Y-%m-%d").date()
+    except ValueError:
+        return None
+
+
+@app.route("/statistika")
+@prijava_obavezna
+@samo_menadzer
+def statistika():
+    danas = date.today()
+    od = procitaj_datum(request.args.get("od", ""))
+    do = procitaj_datum(request.args.get("do", ""))
+    if request.args and (od is None or do is None or od > do):
+        flash("Izaberite ispravan period: datum od ne sme biti posle datuma do.", "greska")
+        od, do = None, None
+    if od is None:
+        od, do = danas - timedelta(days=29), danas
+
+    # proces 3: računaju se samo prihvaćene i isporučene porudžbine iz izabranog perioda
+    porudzbine = Porudzbina.query.filter(
+        Porudzbina.sifra_statusa.in_([PRIHVACENA, ISPORUCENA]),
+        Porudzbina.datum_vreme >= datetime.combine(od, datetime.min.time()),
+        Porudzbina.datum_vreme < datetime.combine(do + timedelta(days=1), datetime.min.time()),
+    ).all()
+
+    po_stavkama = {}
+    po_satima = [0] * 24
+    po_sobama = {}
+    prihod = 0
+    for p in porudzbine:
+        iznos = p.ukupno()
+        prihod += iznos
+        po_satima[p.datum_vreme.hour] += 1
+        soba = po_sobama.setdefault(p.broj_sobe, {"broj": 0, "iznos": 0})
+        soba["broj"] += 1
+        soba["iznos"] += iznos
+        for red in p.sadrzaj:
+            stavka = po_stavkama.setdefault(red.stavka.naziv, {"kolicina": 0, "prihod": 0})
+            stavka["kolicina"] += red.kolicina
+            stavka["prihod"] += red.kolicina * red.cena
+
+    stavke = sorted(po_stavkama.items(), key=lambda par: par[1]["kolicina"], reverse=True)
+    sobe = sorted(po_sobama.items(), key=lambda par: par[1]["iznos"], reverse=True)
+    return render_template("statistika.html", od=od, do=do, danas=danas, broj=len(porudzbine), prihod=prihod,
+                           prosek=prihod / len(porudzbine) if porudzbine else 0, stavke=stavke,
+                           po_satima=po_satima, sobe=sobe, timedelta=timedelta)
 
 
 if __name__ == "__main__":

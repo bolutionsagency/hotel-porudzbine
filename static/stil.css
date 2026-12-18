@@ -1914,3 +1914,180 @@ body.gost {
         grid-template-columns: 1fr;
     }
 }
+
+.period {
+    display: flex;
+    overflow: hidden;
+    border: 1px solid var(--linija);
+    border-radius: var(--zaobljenje-kontrola);
+    background: var(--povrsina);
+}
+
+.period a {
+    padding: 9px 14px;
+    border-right: 1px solid var(--linija);
+    color: var(--tekst);
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.period a:last-child {
+    border-right: none;
+}
+
+.period a:hover {
+    background: var(--osnova);
+}
+
+.alatke input[type="date"] {
+    height: 40px;
+    padding: 0 10px;
+    border: 1px solid var(--linija);
+    border-radius: var(--zaobljenje-kontrola);
+    background: var(--povrsina);
+    color: var(--tekst);
+    font: inherit;
+}
+
+.pokazatelji {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.pokazatelji div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px 18px;
+    border: 1px solid var(--linija);
+    border-radius: var(--zaobljenje-okvir);
+    background: var(--povrsina);
+}
+
+.pokazatelji span {
+    color: var(--tekst-slabiji);
+    font-size: 12px;
+}
+
+.pokazatelji strong {
+    font-size: 24px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.opis-perioda {
+    margin: 8px 0 20px;
+    color: var(--tekst-slabiji);
+    font-size: 12px;
+}
+
+.grafikoni {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.grafikon {
+    padding: 16px 18px;
+    border: 1px solid var(--linija);
+    border-radius: var(--zaobljenje-okvir);
+    background: var(--povrsina);
+}
+
+.grafikon h2 {
+    margin: 0 0 14px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.trake {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.trake li {
+    display: grid;
+    grid-template-columns: 140px 1fr auto;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+}
+
+.traka-naziv {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.traka-osnova {
+    display: block;
+    height: 10px;
+}
+
+.traka {
+    display: block;
+    height: 100%;
+    min-width: 2px;
+    border-radius: 0 4px 4px 0;
+    background: #00909e;
+}
+
+.traka-vrednost {
+    color: var(--tekst-slabiji);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.stubici {
+    display: grid;
+    grid-template-columns: repeat(24, 1fr);
+    gap: 2px;
+    height: 180px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--linija);
+}
+
+.stubic {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.stubic-telo {
+    width: 100%;
+    max-width: 14px;
+    border-radius: 4px 4px 0 0;
+    background: #00909e;
+}
+
+.stubic-vrednost {
+    color: var(--tekst);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.stubic-sat {
+    position: absolute;
+    bottom: -18px;
+    color: var(--tekst-slabiji);
+    font-size: 10px;
+}
+
+.kolona-traka {
+    width: 35%;
+}
+
+@media (max-width: 800px) {
+    .grafikoni,
+    .pokazatelji {
+        grid-template-columns: 1fr;
+    }
+}

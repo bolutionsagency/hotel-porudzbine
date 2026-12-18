@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "ikone.html" import ikona %}
+
+{% block naslov %}Statistika{% endblock %}
+
+{% block sadrzaj %}
+<div class="zaglavlje-strane">
+    <h1>Statistika</h1>
+</div>
+
+<form class="alatke" method="get">
+    <div class="period">
+        <a href="{{ url_for('statistika', od=danas, do=danas) }}">Danas</a>
+        <a href="{{ url_for('statistika', od=danas - timedelta(days=6), do=danas) }}">7 dana</a>
+        <a href="{{ url_for('statistika', od=danas - timedelta(days=29), do=danas) }}">30 dana</a>
+    </div>
+    <input type="date" name="od" value="{{ od }}" aria-label="Od">
+    <input type="date" name="do" value="{{ do }}" aria-label="Do">
+    <button type="submit" class="sporedno">Prikaži</button>
+</form>
+
+<div class="pokazatelji">
+    <div><span>Porudžbine</span><strong>{{ broj }}</strong></div>
+    <div><span>Prihod</span><strong>{{ prihod|dinari }}</strong></div>
+    <div><span>Prosečna porudžbina</span><strong>{{ prosek|round|int|dinari }}</strong></div>
+</div>
+<p class="opis-perioda">Prihvaćene i isporučene porudžbine od {{ od.strftime("%d.%m.%Y.") }} do {{ do.strftime("%d.%m.%Y.") }}</p>
+
+{% if broj %}
+<div class="grafikoni">
+    <section class="grafikon">
+        <h2>Najviše poručivano</h2>
+        {% set najvise = stavke[0][1].kolicina %}
+        <ul class="trake">
+            {% for naziv, podaci in stavke %}
+            <li title="{{ naziv }}: {{ podaci.kolicina }} kom, {{ podaci.prihod|dinari }}">
+                <span class="traka-naziv">{{ naziv }}</span>
+                <span class="traka-osnova"><span class="traka" style="width: {{ (podaci.kolicina / najvise * 100)|round(1) }}%"></span></span>
+                <span class="traka-vrednost">{{ podaci.kolicina }} kom · {{ podaci.prihod|dinari }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section class="grafikon">
+        <h2>Porudžbine po satima</h2>
+        {% set najvise_sat = po_satima|max %}
+        <div class="stubici" role="img" aria-label="Broj porudžbina za svaki sat u danu">
+            {% for broj_u_satu in po_satima %}
+            <div class="stubic" title="{{ '%02d' % loop.index0 }}h: {{ broj_u_satu }}">
+                <span class="stubic-vrednost">{% if broj_u_satu and broj_u_satu == najvise_sat %}{{ broj_u_satu }}{% endif %}</span>
+                <span class="stubic-telo" style="height: {{ (broj_u_satu / najvise_sat * 100)|round(1) if najvise_sat else 0 }}%"></span>
+                <span class="stubic-sat">{% if loop.index0 % 3 == 0 %}{{ loop.index0 }}h{% endif %}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+
+<h2 class="naslov-zavrsene">Po sobama</h2>
+{% set najvise_soba = sobe[0][1].iznos %}
+<table class="lista">
+    <thead>
+        <tr><th>Soba</th><th class="broj">Porudžbine</th><th class="broj">Iznos</th><th></th></tr>
+    </thead>
+    <tbody>
+        {% for broj_sobe, podaci in sobe %}
+        <tr>
+            <td><span class="ime-reda">{{ broj_sobe }}</span></td>
+            <td class="broj">{{ podaci.broj }}</td>
+            <td class="broj">{{ podaci.iznos|dinari }}</td>
+            <td class="kolona-traka"><span class="traka-osnova"><span class="traka" style="width: {{ (podaci.iznos / najvise_soba * 100)|round(1) }}%"></span></span></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="prazno">U izabranom periodu nema prihvaćenih ni isporučenih porudžbina.</p>
+{% endif %}
+{% endblock %}
