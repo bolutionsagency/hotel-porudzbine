@@ -1726,25 +1726,12 @@ body.gost {
     font-size: 13px;
 }
 
-.pretraga-vrh {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 24px;
-}
-
 .pretraga.pretraga-velika {
-    flex: 1;
+    width: 100%;
+    min-width: 0;
     max-width: none;
-    height: 48px;
-    padding: 0 16px;
-    gap: 10px;
+    height: 44px;
     border-radius: var(--zaobljenje-okvir);
-    font-size: 15px;
-}
-
-.pretraga-vrh .brojac {
-    margin: 0;
 }
 
 .ponuda-raspored {
@@ -1786,7 +1773,7 @@ body.gost {
 }
 
 .panel-kategorija h2 {
-    margin: 8px 0 -4px;
+    margin: 10px 0 -4px;
     padding: 0 12px;
     color: var(--tekst-slabiji);
     font-size: 11px;

@@ -5,18 +5,17 @@
 {% block naslov %}Ponuda{% endblock %}
 
 {% block sadrzaj %}
-<form class="pretraga-vrh" method="get">
-    {% if sifra_kategorije %}<input type="hidden" name="kategorija" value="{{ sifra_kategorije }}">{% endif %}
-    {% if stanje %}<input type="hidden" name="stanje" value="{{ stanje }}">{% endif %}
-    <label class="pretraga pretraga-velika">
-        {{ ikona("lupa", 18) }}
-        <input type="search" name="pretraga" value="{{ pretraga }}" placeholder="Pretraga stavki po nazivu" aria-label="Pretraga stavki po nazivu">
-    </label>
-    <span class="brojac">{{ stavke|length|stavki }}</span>
-</form>
-
 <div class="ponuda-raspored">
     <aside class="panel-kategorija">
+        <form class="pretraga-panel" method="get">
+            {% if sifra_kategorije %}<input type="hidden" name="kategorija" value="{{ sifra_kategorije }}">{% endif %}
+            {% if stanje %}<input type="hidden" name="stanje" value="{{ stanje }}">{% endif %}
+            <label class="pretraga pretraga-velika">
+                {{ ikona("lupa", 18) }}
+                <input type="search" name="pretraga" value="{{ pretraga }}" placeholder="Pretraga stavki" aria-label="Pretraga stavki po nazivu">
+            </label>
+        </form>
+
         <h2>Prikaz</h2>
         <nav>
             {% for vrednost, naziv, broj in [("", "Sve stavke", broj_svih), ("aktivne", "U ponudi", broj_aktivnih),
