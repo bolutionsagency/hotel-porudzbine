@@ -286,6 +286,17 @@ function pripremiZonuSlike(zona) {
     });
 }
 
+// gost menja ekran preko donjeg menija, bez učitavanja nove strane
+function prikaziEkran(ime) {
+    document.querySelectorAll(".ekran").forEach(function (ekran) {
+        ekran.hidden = ekran.id !== "ekran-" + ime;
+    });
+    document.querySelectorAll(".gost-meni [data-ekran]").forEach(function (dugme) {
+        dugme.classList.toggle("aktivan", dugme.dataset.ekran === ime);
+    });
+    window.scrollTo(0, 0);
+}
+
 function uDinarima(iznos) {
     return iznos.toLocaleString("sr-RS", { maximumFractionDigits: 2 }) + " din";
 }

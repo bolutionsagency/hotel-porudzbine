@@ -22,6 +22,18 @@ app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "lokalni-kljuc-za-razvoj
 app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("BAZA", "sqlite:///hotel.db")
 db.init_app(app)
 
+# podaci hotela koje gost vidi u delu Info
+HOTEL = {
+    "naziv": "Hotel Lipa",
+    "adresa": "Bulevar despota Stefana 12, Beograd",
+    "telefon": "+381 11 123 4567",
+    "wifi_mreza": "Lipa-Gost",
+    "wifi_lozinka": "lipa2026",
+    "prijava": "od 14:00",
+    "odjava": "do 11:00",
+    "dorucak": "07:00 do 10:30, restoran u prizemlju",
+}
+
 FOLDER_SLIKE = os.path.join(FOLDER_APLIKACIJE, "static", "slike")
 NAJVECA_SLIKA = 3 * 1024 * 1024
 # zahtev veći od ovoga Flask odbija pre nego što stigne do rute
@@ -130,7 +142,7 @@ def prikazi_ponudu(soba, token, prozor=None):
                   .order_by(Porudzbina.datum_vreme.desc()).all())
     aktivnih = sum(1 for p in porudzbine if p.sifra_statusa in (NA_CEKANJU, PRIHVACENA))
     return render_template("gost.html", soba=soba, token=token, ponuda=ponuda, porudzbine=porudzbine,
-                           aktivnih=aktivnih, prozor=prozor)
+                           aktivnih=aktivnih, prozor=prozor, hotel=HOTEL)
 
 
 @app.route("/soba/<token>")
