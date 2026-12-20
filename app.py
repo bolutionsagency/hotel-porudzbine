@@ -718,6 +718,9 @@ def prikazi_ponudu_menadzeru(prozor_stavke=None, prozor_kategorije=None):
     upit = Stavka.query
     if sifra_kategorije:
         upit = upit.filter_by(sifra_kategorije=sifra_kategorije)
+    # brojevi pored filtera stanja važe za izabranu kategoriju
+    broj_svih = upit.count()
+    broj_aktivnih = upit.filter_by(aktivna=True).count()
     if stanje == "aktivne":
         upit = upit.filter_by(aktivna=True)
     elif stanje == "iskljucene":
@@ -729,7 +732,8 @@ def prikazi_ponudu_menadzeru(prozor_stavke=None, prozor_kategorije=None):
     kategorije = Kategorija.query.order_by(Kategorija.naziv).all()
     return render_template("ponuda.html", stavke=stavke, kategorije=kategorije, ikone=IKONE_KATEGORIJA,
                            pretraga=pretraga, sifra_kategorije=sifra_kategorije, stanje=stanje,
-                           ukupno_stavki=Stavka.query.count(), prozor=prozor_stavke,
+                           ukupno_stavki=Stavka.query.count(), broj_svih=broj_svih, broj_aktivnih=broj_aktivnih,
+                           prozor=prozor_stavke,
                            prozor_kategorije=prozor_kategorije)
 
 

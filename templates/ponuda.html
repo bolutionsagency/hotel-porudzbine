@@ -5,14 +5,37 @@
 {% block naslov %}Ponuda{% endblock %}
 
 {% block sadrzaj %}
+<form class="pretraga-vrh" method="get">
+    {% if sifra_kategorije %}<input type="hidden" name="kategorija" value="{{ sifra_kategorije }}">{% endif %}
+    {% if stanje %}<input type="hidden" name="stanje" value="{{ stanje }}">{% endif %}
+    <label class="pretraga pretraga-velika">
+        {{ ikona("lupa", 18) }}
+        <input type="search" name="pretraga" value="{{ pretraga }}" placeholder="Pretraga stavki po nazivu" aria-label="Pretraga stavki po nazivu">
+    </label>
+    <span class="brojac">{{ stavke|length|stavki }}</span>
+</form>
+
 <div class="ponuda-raspored">
     <aside class="panel-kategorija">
+        <h2>Prikaz</h2>
+        <nav>
+            {% for vrednost, naziv, broj in [("", "Sve stavke", broj_svih), ("aktivne", "U ponudi", broj_aktivnih),
+                                             ("iskljucene", "Isključene", broj_svih - broj_aktivnih)] %}
+            <a href="{{ url_for('ponuda', kategorija=sifra_kategorije, pretraga=pretraga or None, stanje=vrednost or None) }}"
+               {% if stanje == vrednost %}class="aktivna"{% endif %}>
+                <span class="stanje-tacka stanje-{{ vrednost or 'sve' }}"></span>
+                <span class="kategorija-naziv">{{ naziv }}</span>
+                <span class="kategorija-broj">{{ broj }}</span>
+            </a>
+            {% endfor %}
+        </nav>
+
         <h2>Kategorije</h2>
         <nav>
             <a href="{{ url_for('ponuda', pretraga=pretraga or None, stanje=stanje or None) }}"
                {% if not sifra_kategorije %}class="aktivna"{% endif %}>
                 <span class="kategorija-ikona">{{ ikona("kategorije", 16) }}</span>
-                <span class="kategorija-naziv">Sve stavke</span>
+                <span class="kategorija-naziv">Sve kategorije</span>
                 <span class="kategorija-broj">{{ ukupno_stavki }}</span>
             </a>
             {% for k in kategorije %}
@@ -36,64 +59,48 @@
             {{ ikona("plus", 16) }} Nova kategorija</button>
     </aside>
 
-    <section>
-        <form class="alatke" method="get">
-            {% if sifra_kategorije %}<input type="hidden" name="kategorija" value="{{ sifra_kategorije }}">{% endif %}
-            {% if stanje %}<input type="hidden" name="stanje" value="{{ stanje }}">{% endif %}
-            <label class="pretraga">
-                {{ ikona("lupa", 16) }}
-                <input type="search" name="pretraga" value="{{ pretraga }}" placeholder="Pretraga po nazivu" aria-label="Pretraga po nazivu">
-            </label>
-            <div class="izbor-statusa">
-                {% for vrednost, naziv in [("", "Sve"), ("aktivne", "U ponudi"), ("iskljucene", "Isključene")] %}
-                <a href="{{ url_for('ponuda', kategorija=sifra_kategorije, pretraga=pretraga or None, stanje=vrednost or None) }}"
-                   {% if stanje == vrednost %}class="aktivna"{% endif %}>{{ naziv }}</a>
-                {% endfor %}
-            </div>
-            <span class="brojac">{{ stavke|length|stavki }}</span>
-        </form>
-
-        <div class="kartice-stavki">
-            {% for s in stavke %}
-            <div class="kartica-stavke moze-neaktivan{% if not s.aktivna %} neaktivan{% endif %}" onclick="otvoriProzor(this)"
-                 data-prozor="prozor-stavka" data-naslov="{{ s.naziv }}" data-akcija="{{ url_for('stavka_forma', sifra=s.sifra_stavke) }}"
-                 data-brisanje="{{ url_for('obrisi_stavku', sifra=s.sifra_stavke) }}"
-                 data-polje-naziv="{{ s.naziv }}" data-polje-cena="{{ s.cena|broj }}" data-polje-opis="{{ s.opis or '' }}"
-                 data-polje-sifra_kategorije="{{ s.sifra_kategorije }}"
-                 data-slika="{{ url_for('static', filename='slike/' + s.slika) if s.slika else '' }}">
+    <div class="kartice-stavki">
+        {% for s in stavke %}
+        <div class="kartica-stavke moze-neaktivan{% if not s.aktivna %} neaktivan{% endif %}" onclick="otvoriProzor(this)"
+             data-prozor="prozor-stavka" data-naslov="{{ s.naziv }}" data-akcija="{{ url_for('stavka_forma', sifra=s.sifra_stavke) }}"
+             data-brisanje="{{ url_for('obrisi_stavku', sifra=s.sifra_stavke) }}"
+             data-polje-naziv="{{ s.naziv }}" data-polje-cena="{{ s.cena|broj }}" data-polje-opis="{{ s.opis or '' }}"
+             data-polje-sifra_kategorije="{{ s.sifra_kategorije }}"
+             data-slika="{{ url_for('static', filename='slike/' + s.slika) if s.slika else '' }}">
+            <div class="kartica-glavno">
                 {% if s.slika %}
                 <div class="kartica-slika" style="background-image: url('{{ url_for('static', filename='slike/' + s.slika) }}')"></div>
                 {% else %}
-                <div class="kartica-slika bez-slike">{{ ikona("slika", 22) }}</div>
+                <div class="kartica-slika bez-slike">{{ ikona(s.kategorija.ikona, 22) }}</div>
                 {% endif %}
                 <div class="kartica-telo">
-                    <span class="kartica-kategorija">{{ ikona(s.kategorija.ikona, 14) }} {{ s.kategorija.naziv }}</span>
+                    <span class="kartica-kategorija">{{ s.kategorija.naziv }}</span>
                     <strong>{{ s.naziv }}</strong>
                     {% if s.opis %}<p>{{ s.opis }}</p>{% endif %}
-                    <span class="kartica-cena">{{ s.cena|dinari }}</span>
                 </div>
-                <div class="kartica-dno" onclick="event.stopPropagation()">
-                    <form method="post" action="{{ url_for('promeni_aktivnost_stavke', sifra=s.sifra_stavke) }}"
-                          class="forma-prekidac" data-ukljuceno="U ponudi" data-iskljuceno="Isključena">
-                        <button type="submit" class="prekidac" role="switch" aria-checked="{{ 'true' if s.aktivna else 'false' }}"
-                                aria-label="U ponudi: {{ s.naziv }}"><span></span></button>
-                        <span class="prekidac-tekst">{% if s.aktivna %}U ponudi{% else %}Isključena{% endif %}</span>
-                    </form>
-                    <span class="kartica-akcije">
-                        <button type="button" class="ikona-dugme" title="Izmeni" aria-label="Izmeni {{ s.naziv }}"
-                                onclick="otvoriProzor(this.closest('.kartica-stavke'))">{{ ikona("olovka") }}</button>
-                        <form method="post" action="{{ url_for('obrisi_stavku', sifra=s.sifra_stavke) }}"
-                              onsubmit="return confirm('Obrisati stavku {{ s.naziv }}?');">
-                            <button type="submit" class="ikona-dugme opasno" title="Obriši" aria-label="Obriši {{ s.naziv }}">{{ ikona("kanta") }}</button>
-                        </form>
-                    </span>
-                </div>
+                <span class="kartica-cena">{{ s.cena|dinari }}</span>
             </div>
-            {% else %}
-            <p class="prazno">{% if pretraga or sifra_kategorije or stanje %}Nijedna stavka ne odgovara izboru.{% else %}Još nema stavki.{% endif %}</p>
-            {% endfor %}
+            <div class="kartica-dno" onclick="event.stopPropagation()">
+                <form method="post" action="{{ url_for('promeni_aktivnost_stavke', sifra=s.sifra_stavke) }}"
+                      class="forma-prekidac" data-ukljuceno="U ponudi" data-iskljuceno="Isključena">
+                    <button type="submit" class="prekidac" role="switch" aria-checked="{{ 'true' if s.aktivna else 'false' }}"
+                            aria-label="U ponudi: {{ s.naziv }}"><span></span></button>
+                    <span class="prekidac-tekst">{% if s.aktivna %}U ponudi{% else %}Isključena{% endif %}</span>
+                </form>
+                <span class="kartica-akcije">
+                    <button type="button" class="ikona-dugme" title="Izmeni" aria-label="Izmeni {{ s.naziv }}"
+                            onclick="otvoriProzor(this.closest('.kartica-stavke'))">{{ ikona("olovka") }}</button>
+                    <form method="post" action="{{ url_for('obrisi_stavku', sifra=s.sifra_stavke) }}"
+                          onsubmit="return confirm('Obrisati stavku {{ s.naziv }}?');">
+                        <button type="submit" class="ikona-dugme opasno" title="Obriši" aria-label="Obriši {{ s.naziv }}">{{ ikona("kanta") }}</button>
+                    </form>
+                </span>
+            </div>
         </div>
-    </section>
+        {% else %}
+        <p class="prazno">{% if pretraga or sifra_kategorije or stanje %}Nijedna stavka ne odgovara izboru.{% else %}Još nema stavki.{% endif %}</p>
+        {% endfor %}
+    </div>
 </div>
 
 <button type="button" class="dodaj-novo" title="Nova stavka" aria-label="Nova stavka" onclick="otvoriProzor(this)"

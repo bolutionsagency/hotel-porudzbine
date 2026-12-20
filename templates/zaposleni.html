@@ -28,7 +28,10 @@
             <td>{{ z.uloga }}</td>
             <td onclick="event.stopPropagation()">
                 {% if z.sifra_zaposlenog == session.sifra_zaposlenog %}
-                <span class="prekidac-tekst">Aktivan</span>
+                <span class="forma-prekidac" title="Svoj nalog ne možete da deaktivirate">
+                    <button type="button" class="prekidac" role="switch" aria-checked="true" disabled><span></span></button>
+                    <span class="prekidac-tekst">Aktivan</span>
+                </span>
                 {% else %}
                 <form method="post" action="{{ url_for('promeni_aktivnost_zaposlenog', sifra=z.sifra_zaposlenog) }}"
                       class="forma-prekidac" data-ukljuceno="Aktivan" data-iskljuceno="Deaktiviran">
@@ -41,7 +44,9 @@
             <td class="akcije" onclick="event.stopPropagation()">
                 <button type="button" class="ikona-dugme" title="Izmeni" aria-label="Izmeni"
                         onclick="otvoriProzor(this.closest('tr'))">{{ ikona("olovka") }}</button>
-                {% if z.sifra_zaposlenog != session.sifra_zaposlenog %}
+                {% if z.sifra_zaposlenog == session.sifra_zaposlenog %}
+                <span class="mesto-ikone"></span>
+                {% else %}
                 <form method="post" action="{{ url_for('obrisi_zaposlenog', sifra=z.sifra_zaposlenog) }}"
                       onsubmit="return confirm('Obrisati zaposlenog {{ z.ime }} {{ z.prezime }}?');">
                     <button type="submit" class="ikona-dugme opasno" title="Obriši" aria-label="Obriši">{{ ikona("kanta") }}</button>
