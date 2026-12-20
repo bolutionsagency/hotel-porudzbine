@@ -297,6 +297,14 @@ function prikaziEkran(ime) {
     window.scrollTo(0, 0);
 }
 
+function idiNaDeo(izbor) {
+    const deo = document.getElementById(izbor.value);
+    if (deo) {
+        deo.scrollIntoView({ behavior: "smooth" });
+    }
+    izbor.value = "";
+}
+
 function uDinarima(iznos) {
     return iznos.toLocaleString("sr-RS", { maximumFractionDigits: 2 }) + " din";
 }

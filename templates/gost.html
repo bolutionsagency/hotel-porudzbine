@@ -20,12 +20,15 @@
 </header>
 
 <section class="ekran" id="ekran-ponuda">
-    {% if ponuda %}
-    <nav class="gost-kategorije" aria-label="Kategorije">
-        {% for kategorija, stavke in ponuda %}
-        <a href="#kategorija-{{ kategorija.sifra_kategorije }}">{{ ikona(kategorija.ikona, 16) }} {{ kategorija.naziv }}</a>
-        {% endfor %}
-    </nav>
+    {% if ponuda|length > 1 %}
+    <div class="izbor-dela">
+        <select aria-label="Deo ponude" onchange="idiNaDeo(this)">
+            <option value="">Izaberite deo ponude</option>
+            {% for kategorija, stavke in ponuda %}
+            <option value="kategorija-{{ kategorija.sifra_kategorije }}">{{ kategorija.naziv }}</option>
+            {% endfor %}
+        </select>
+    </div>
     {% endif %}
 
     {% set podaci = prozor.podaci if prozor else {} %}
@@ -33,22 +36,28 @@
           data-soba="Soba {{ soba.broj_sobe }}">
         {% for kategorija, stavke in ponuda %}
         <section class="gost-deo" id="kategorija-{{ kategorija.sifra_kategorije }}">
-            <h2>{{ kategorija.naziv }}</h2>
+            <div class="kategorija-naslov">
+                <span></span>
+                <h2>{{ kategorija.naziv }}</h2>
+                <span></span>
+            </div>
             {% for s in stavke %}
             <div class="stavka-kartica" data-sifra="{{ s.sifra_stavke }}" data-naziv="{{ s.naziv }}" data-cena="{{ s.cena }}">
-                <div class="stavka-telo">
-                    <strong>{{ s.naziv }}</strong>
-                    {% if s.opis %}<p>{{ s.opis }}</p>{% endif %}
-                    <span class="stavka-cena-tekst">{% if s.cena %}{{ s.cena|dinari }}{% else %}Besplatno{% endif %}</span>
-                </div>
                 {% if s.slika %}
-                <div class="stavka-slika" style="background-image: url('{{ url_for('static', filename='slike/' + s.slika) }}')">
+                <img class="stavka-pozadina" src="{{ url_for('static', filename='slike/' + s.slika) }}" alt="{{ s.naziv }}" loading="lazy">
                 {% else %}
-                <div class="stavka-slika bez-slike">{{ ikona(kategorija.ikona, 30) }}
+                <div class="stavka-pozadina bez-slike">{{ ikona(kategorija.ikona, 64) }}</div>
                 {% endif %}
+                <div class="stavka-senka"></div>
+                <span class="stavka-cena">{% if s.cena %}{{ s.cena|dinari }}{% else %}Besplatno{% endif %}</span>
+                <div class="stavka-sadrzaj">
+                    <span class="stavka-linija"></span>
+                    <h3>{{ s.naziv }}</h3>
+                    {% if s.opis %}<p>{{ s.opis }}</p>{% endif %}
                     <input type="hidden" name="kolicina_{{ s.sifra_stavke }}" value="{{ podaci.get('kolicina_' ~ s.sifra_stavke, '0') }}">
-                    <button type="button" class="dugme-dodaj" aria-label="Dodaj {{ s.naziv }}">{{ ikona("plus", 20) }}</button>
+                    <button type="button" class="dugme-dodaj">Dodaj</button>
                     <div class="koracnik">
+                        <span class="koracnik-oznaka">U korpi</span>
                         <button type="button" data-korak="-1" aria-label="Manje">−</button>
                         <span class="koracnik-broj"></span>
                         <button type="button" data-korak="1" aria-label="Više">+</button>
