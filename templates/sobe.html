@@ -16,7 +16,7 @@
 {% if sobe %}
 <table class="lista lista-soba">
     <thead>
-        <tr><th>Soba</th><th>Važeći QR kod</th><th class="broj">Porudžbine</th><th></th></tr>
+        <tr><th>Soba</th><th class="sakrij-telefon">Važeći QR kod</th><th class="broj sakrij-telefon">Porudžbine</th><th></th></tr>
     </thead>
     <tbody>
         {% for sprat, grupa in sobe|groupby("sprat") %}
@@ -32,14 +32,14 @@
                     </span>
                 </div>
             </td>
-            <td>
+            <td class="sakrij-telefon">
                 {% set kod = s.aktivan_qr() %}
                 {% if kod %}
                 <span class="token">{{ kod.token }}</span>
                 <span class="sporedni-red">izdat {{ kod.datum_izdavanja.strftime("%d.%m.%Y.") }}, {{ kod.zaposleni.ime }} {{ kod.zaposleni.prezime }}</span>
                 {% endif %}
             </td>
-            <td class="broj">{{ s.porudzbine|length }}</td>
+            <td class="broj sakrij-telefon">{{ s.porudzbine|length }}</td>
             <td class="akcije" onclick="event.stopPropagation()">
                 <button type="button" class="ikona-dugme" title="Preuzmi QR kod" aria-label="Preuzmi QR kod sobe {{ s.broj_sobe }}"
                         onclick="document.getElementById('soba-{{ s.broj_sobe }}').showModal()">{{ ikona("preuzmi") }}</button>

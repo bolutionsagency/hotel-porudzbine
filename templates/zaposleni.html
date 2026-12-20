@@ -9,7 +9,7 @@
     <thead>
         <tr>
             <th>Zaposleni</th>
-            <th>Uloga</th>
+            <th class="sakrij-telefon">Uloga</th>
             <th>Nalog</th>
             <th></th>
         </tr>
@@ -23,9 +23,9 @@
             data-polje-korisnicko_ime="{{ z.korisnicko_ime }}" data-polje-uloga="{{ z.uloga }}">
             <td>
                 <span class="ime-reda">{{ z.ime }} {{ z.prezime }}</span>
-                <span class="sporedni-red">{{ z.korisnicko_ime }}</span>
+                <span class="sporedni-red">{{ z.korisnicko_ime }}<span class="samo-telefon"> · {{ z.uloga }}</span></span>
             </td>
-            <td>{{ z.uloga }}</td>
+            <td class="sakrij-telefon">{{ z.uloga }}</td>
             <td onclick="event.stopPropagation()">
                 {% if z.sifra_zaposlenog == session.sifra_zaposlenog %}
                 <span class="forma-prekidac" title="Svoj nalog ne možete da deaktivirate">

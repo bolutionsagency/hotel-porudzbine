@@ -87,21 +87,21 @@
     </form>
 
     {% if istorija %}
-    <table class="lista">
+    <table class="lista lista-istorija">
         <thead>
-            <tr><th>Soba</th><th>Vreme</th><th>Stavke</th><th class="broj">Ukupno</th><th>Status</th><th>Obradio</th></tr>
+            <tr><th>Soba</th><th>Vreme</th><th>Stavke</th><th class="broj">Ukupno</th><th>Status</th><th class="sakrij-telefon">Obradio</th></tr>
         </thead>
         <tbody>
             {% for p in istorija %}
             <tr class="otvara" onclick="otvoriDetalje(this)" data-detalji="detalji-{{ p.sifra_porudzbine }}">
-                <td><span class="ime-reda">{{ p.broj_sobe }}</span></td>
-                <td>{{ p.datum_vreme.strftime("%d.%m.%Y. %H:%M") }}</td>
-                <td class="kolona-stavke">
+                <td class="k-soba"><span class="ime-reda"><span class="samo-telefon">Soba </span>{{ p.broj_sobe }}</span></td>
+                <td class="k-vreme">{{ p.datum_vreme.strftime("%d.%m.%Y. %H:%M") }}</td>
+                <td class="kolona-stavke k-stavke">
                     {% for red in p.sadrzaj %}{{ red.kolicina }}× {{ red.stavka.naziv }}{% if not loop.last %}, {% endif %}{% endfor %}
                 </td>
-                <td class="broj">{{ p.ukupno()|dinari }}</td>
-                <td><span class="status status-{{ p.sifra_statusa }}">{{ p.status.naziv }}</span></td>
-                <td>{{ p.odluka.zaposleni.ime if p.odluka else "" }}</td>
+                <td class="broj k-ukupno">{{ p.ukupno()|dinari }}</td>
+                <td class="k-status"><span class="status status-{{ p.sifra_statusa }}">{{ p.status.naziv }}</span></td>
+                <td class="sakrij-telefon">{{ p.odluka.zaposleni.ime if p.odluka else "" }}</td>
             </tr>
             {% endfor %}
         </tbody>
