@@ -69,3 +69,43 @@ def test_isporucuje_se_samo_prihvacena(klijent):
 
     odgovor = klijent.post(f"/porudzbine/{sifra}/isporuci", follow_redirects=True)
     assert any("nije prihvaćena ili je već isporučena" in poruka for poruka in poruke(odgovor))
+
+
+def test_greska_se_ispravlja_vracanjem_korak_nazad(klijent):
+    prijavi_recepciju(klijent)
+    porudzbina = nova_porudzbina()
+    sifra = porudzbina.sifra_porudzbine
+    klijent.post(f"/porudzbine/{sifra}/odbij", data={"razlog": "Greškom odbijeno."})
+    klijent.post(f"/porudzbine/{sifra}/vrati")
+    db.session.refresh(porudzbina)
+    assert porudzbina.sifra_statusa == NA_CEKANJU
+    assert porudzbina.odluka is None
+
+    klijent.post(f"/porudzbine/{sifra}/prihvati", data={"vreme_cekanja": "20"})
+    klijent.post(f"/porudzbine/{sifra}/isporuci")
+    klijent.post(f"/porudzbine/{sifra}/vrati")
+    db.session.refresh(porudzbina)
+    assert porudzbina.sifra_statusa == PRIHVACENA
+    assert porudzbina.isporuka is None
+
+    odgovor = klijent.post(f"/porudzbine/{sifra}/vrati", headers={"X-Requested-With": "fetch"})
+    assert odgovor.get_json()["uspeh"]
+    odgovor = klijent.post(f"/porudzbine/{sifra}/vrati", headers={"X-Requested-With": "fetch"})
+    assert odgovor.get_json() == {"uspeh": False, "poruka": f"Porudžbina iz sobe {porudzbina.broj_sobe} je već na čekanju."}
+
+
+def test_promena_vremena_samo_za_prihvacenu(klijent):
+    prijavi_recepciju(klijent)
+    porudzbina = nova_porudzbina()
+    sifra = porudzbina.sifra_porudzbine
+    klijent.post(f"/porudzbine/{sifra}/vreme", data={"vreme_cekanja": "30"})
+    db.session.refresh(porudzbina)
+    assert porudzbina.odluka is None
+
+    klijent.post(f"/porudzbine/{sifra}/prihvati", data={"vreme_cekanja": "15"})
+    klijent.post(f"/porudzbine/{sifra}/vreme", data={"vreme_cekanja": "181"})
+    db.session.refresh(porudzbina)
+    assert porudzbina.odluka.vreme_cekanja == 15
+    klijent.post(f"/porudzbine/{sifra}/vreme", data={"vreme_cekanja": "45"})
+    db.session.refresh(porudzbina)
+    assert porudzbina.odluka.vreme_cekanja == 45

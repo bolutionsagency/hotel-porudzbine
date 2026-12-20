@@ -6,7 +6,7 @@ Većina provera postoji i kao automatski test u folderu `tests/`; kolona Test na
 oznakom "ručno" rađene su u aplikaciji na http://localhost:5000.
 
 Testovi se pokreću iz foldera projekta komandom `pytest`. Rade nad privremenom bazom, pa ne menjaju
-`instance/hotel.db`. Poslednje pokretanje 18.12.2026: 33 testa, svi prolaze.
+`instance/hotel.db`. Poslednje pokretanje 20.12.2026: 35 testova, svi prolaze.
 
 ## Gost i porudžbina (procesi 2.1 i 2.2)
 
@@ -32,6 +32,8 @@ Testovi se pokreću iz foldera projekta komandom `pytest`. Rade nad privremenom 
 | R4 | Ponovljeno prihvatanje (PR4) | Dva puta prihvatiti istu porudžbinu | Druga odluka se odbija | "Porudžbina iz sobe ... je već obrađena.", ostaje 15 min | prolazi | `test_ista_porudzbina_ne_moze_dva_puta_da_se_prihvati` |
 | R5 | Odbijanje bez razloga (PR5) | Odbiti uz razlog od samih razmaka, pa uz pravi razlog | Prvo se odbija, drugo prolazi | Ostaje Na čekanju, pa Odbijena sa razlogom | prolazi | `test_odbijanje_trazi_razlog` |
 | R6 | Isporuka neprihvaćene i ponovljena isporuka (PR6) | Isporučiti porudžbinu na čekanju, pa prihvaćenu, pa ponovo | Samo prihvaćena se isporučuje, jednom | Na čekanju ostaje; prihvaćena postaje Isporučena; treći put "nije prihvaćena ili je već isporučena" | prolazi | `test_isporucuje_se_samo_prihvacena` |
+| R7 | Ispravka greške vraćanjem korak nazad | Odbiti porudžbinu pa je vratiti; prihvatiti, isporučiti pa vratiti; vratiti još dva puta | Odbijena se vraća na čekanje bez odluke, isporučena među prihvaćene bez isporuke, porudžbina na čekanju se ne vraća dalje | Na čekanju bez odluke; Prihvaćena bez isporuke; poslednji put "je već na čekanju." | prolazi | `test_greska_se_ispravlja_vracanjem_korak_nazad` |
+| R8 | Promena vremena čekanja (PR5) | Promeniti vreme porudžbini na čekanju, pa prihvaćenoj uz 181 i 45 min | Menja se samo vreme prihvaćene, u granicama 1 do 180 | Na čekanju bez odluke; 181 odbijeno, ostaje 15; zatim 45 | prolazi | `test_promena_vremena_samo_za_prihvacenu` |
 
 ## Ponuda, sobe i zaposleni (procesi 1.1 i 1.2)
 

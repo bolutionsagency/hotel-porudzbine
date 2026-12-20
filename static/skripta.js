@@ -13,7 +13,7 @@ function otvoriProzor(izvor) {
     const prozor = document.getElementById(izvor.dataset.prozor);
     const forma = prozor.querySelector("form.forma-prozor");
     forma.action = izvor.dataset.akcija;
-    prozor.querySelector("h2").textContent = izvor.dataset.naslov;
+    prozor.querySelector(".prozor-zaglavlje h2").textContent = izvor.dataset.naslov;
     forma.querySelectorAll('input:not([type="radio"]):not([type="hidden"]), textarea').forEach(function (polje) {
         polje.value = "";
     });
@@ -35,6 +35,11 @@ function otvoriProzor(izvor) {
     prozor.querySelectorAll(".greska-linija").forEach(function (greska) {
         greska.remove();
     });
+    // brisanje se nudi samo kad se otvara nešto što već postoji
+    prozor.querySelectorAll(".forma-brisanje").forEach(function (brisanje) {
+        brisanje.hidden = !izvor.dataset.brisanje;
+        brisanje.action = izvor.dataset.brisanje || "";
+    });
     if (!prozor.open) {
         prozor.showModal();
     }
@@ -44,9 +49,7 @@ function otvoriProzor(izvor) {
     }
 }
 
-function promeniPrekidac(dogadjaj) {
-    dogadjaj.preventDefault();
-    const forma = dogadjaj.target;
+function promeniPrekidac(forma) {
     const dugme = forma.querySelector(".prekidac");
     fetch(forma.action, { method: "POST", headers: { "X-Requested-With": "fetch" } })
         .then(function (odgovor) {
@@ -59,26 +62,119 @@ function promeniPrekidac(dogadjaj) {
             dugme.setAttribute("aria-checked", podaci.ukljuceno);
             forma.querySelector(".prekidac-tekst").textContent =
                 podaci.ukljuceno ? forma.dataset.ukljuceno : forma.dataset.iskljuceno;
-            forma.closest("tr").classList.toggle("neaktivan", !podaci.ukljuceno);
+            forma.closest(".moze-neaktivan").classList.toggle("neaktivan", !podaci.ukljuceno);
         })
         .catch(function () {
             forma.submit();
         });
 }
 
-document.addEventListener("DOMContentLoaded", function () {
-    document.querySelectorAll(".forma-prekidac").forEach(function (forma) {
-        forma.addEventListener("submit", promeniPrekidac);
+function ikonaPoruke(uspeh) {
+    return document.getElementById(uspeh ? "ikona-uspeh" : "ikona-greska").content.cloneNode(true);
+}
+
+function prikaziObavestenje(poruka, uspeh) {
+    const red = document.createElement("p");
+    red.className = "poruka " + (uspeh ? "uspeh" : "greska");
+    red.setAttribute("role", "status");
+    red.append(ikonaPoruke(uspeh), poruka);
+    red.addEventListener("click", function () {
+        red.remove();
     });
+    document.querySelector(".obavestenja").appendChild(red);
+    setTimeout(function () {
+        red.remove();
+    }, 9000);
+}
+
+function prikaziGreskuUProzoru(forma, poruka) {
+    forma.querySelectorAll(".greska-linija").forEach(function (greska) {
+        greska.remove();
+    });
+    const red = document.createElement("p");
+    red.className = "greska-linija";
+    red.setAttribute("role", "alert");
+    red.append(ikonaPoruke(false), poruka);
+    forma.prepend(red);
+}
+
+// strana se ponovo učita u pozadini i zamene se samo delovi koji su se promenili
+function osveziStranu() {
+    return fetch(location.href)
+        .then(function (odgovor) {
+            return odgovor.text();
+        })
+        .then(function (html) {
+            const nova = new DOMParser().parseFromString(html, "text/html");
+            ["#tabla", ".meni nav"].forEach(function (izbor) {
+                const staro = document.querySelector(izbor);
+                const novo = nova.querySelector(izbor);
+                if (staro && novo && staro.innerHTML !== novo.innerHTML) {
+                    staro.replaceWith(novo);
+                }
+            });
+        });
+}
+
+function posaljiBezOsvezavanja(forma) {
+    const prozor = forma.closest("dialog");
+    fetch(forma.action, { method: "POST", body: new FormData(forma), headers: { "X-Requested-With": "fetch" } })
+        .then(function (odgovor) {
+            if (!odgovor.ok) {
+                throw new Error();
+            }
+            return odgovor.json();
+        })
+        .then(function (odgovor) {
+            if (!odgovor.uspeh && prozor) {
+                prikaziGreskuUProzoru(forma, odgovor.poruka);
+                return;
+            }
+            document.querySelectorAll("dialog[open]").forEach(function (otvoren) {
+                otvoren.close();
+            });
+            prikaziObavestenje(odgovor.poruka, odgovor.uspeh);
+            osveziStranu();
+        })
+        .catch(function () {
+            forma.submit();
+        });
+}
+
+function izaberiVreme(dugme, minuta) {
+    const forma = dugme.closest("form");
+    forma.elements.vreme_cekanja.value = minuta;
+    forma.requestSubmit();
+}
+
+function otvoriDetalje(red) {
+    const prozor = document.getElementById("prozor-detalji");
+    const sablon = document.getElementById(red.dataset.detalji);
+    prozor.querySelector(".prozor-telo").replaceChildren(sablon.content.cloneNode(true));
+    prozor.showModal();
+}
+
+document.addEventListener("submit", function (dogadjaj) {
+    const forma = dogadjaj.target;
+    if (forma.classList.contains("forma-prekidac")) {
+        dogadjaj.preventDefault();
+        promeniPrekidac(forma);
+    } else if (forma.classList.contains("bez-osvezavanja")) {
+        dogadjaj.preventDefault();
+        posaljiBezOsvezavanja(forma);
+    }
+});
+
+document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll(".zona-slike").forEach(pripremiZonuSlike);
-    const kolone = document.querySelector("[data-osvezavanje]");
-    if (kolone) {
-        // nove porudžbine stižu same; strana se ne osvežava dok je otvoren neki prozor
+    const tabla = document.querySelector("[data-osvezavanje]");
+    if (tabla) {
+        // nove porudžbine stižu same, bez treptanja strane; ne osvežava se dok je otvoren neki prozor
         setInterval(function () {
             if (!document.querySelector("dialog[open]")) {
-                location.reload();
+                osveziStranu();
             }
-        }, kolone.dataset.osvezavanje * 1000);
+        }, tabla.dataset.osvezavanje * 1000);
     }
     const porudzbina = document.getElementById("forma-porudzbina");
     if (porudzbina) {
@@ -100,6 +196,46 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 });
+
+function sacuvajFajl(fajl, ime) {
+    const veza = document.createElement("a");
+    veza.href = URL.createObjectURL(fajl);
+    veza.download = ime;
+    veza.click();
+}
+
+// QR kod se preuzima kao SVG ili PNG; PNG se crta na platnu iz istog SVG-a
+function preuzmiQR(dugme, format) {
+    const deo = dugme.closest(".qr-preuzimanje");
+    const svg = deo.querySelector(".qr-pregled svg").cloneNode(true);
+    const velicina = 1200;
+    const ime = "qr-soba-" + deo.dataset.soba;
+    svg.setAttribute("width", velicina);
+    svg.setAttribute("height", velicina);
+    if (deo.querySelector('input[value="bela"]').checked) {
+        const pozadina = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        pozadina.setAttribute("width", "100%");
+        pozadina.setAttribute("height", "100%");
+        pozadina.setAttribute("fill", "#ffffff");
+        svg.prepend(pozadina);
+    }
+    const svgFajl = new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml" });
+    if (format === "svg") {
+        sacuvajFajl(svgFajl, ime + ".svg");
+        return;
+    }
+    const slika = new Image();
+    slika.onload = function () {
+        const platno = document.createElement("canvas");
+        platno.width = velicina;
+        platno.height = velicina;
+        platno.getContext("2d").drawImage(slika, 0, 0, velicina, velicina);
+        platno.toBlob(function (png) {
+            sacuvajFajl(png, ime + ".png");
+        });
+    };
+    slika.src = URL.createObjectURL(svgFajl);
+}
 
 function postaviSliku(zona, adresa) {
     zona.querySelector(".slika-prikaz").src = adresa;

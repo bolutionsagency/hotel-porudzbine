@@ -5,13 +5,6 @@
 {% block naslov %}Zaposleni{% endblock %}
 
 {% block sadrzaj %}
-<div class="zaglavlje-strane">
-    <h1>Zaposleni</h1>
-    <button type="button" class="dodaj" title="Novi zaposleni" aria-label="Novi zaposleni" onclick="otvoriProzor(this)"
-            data-prozor="prozor-zaposleni" data-akcija="{{ url_for('zaposleni_forma') }}" data-naslov="Novi zaposleni"
-            data-polje-uloga="Recepcioner">{{ ikona("plus") }}</button>
-</div>
-
 <table class="lista">
     <thead>
         <tr>
@@ -23,7 +16,7 @@
     </thead>
     <tbody>
         {% for z in zaposleni %}
-        <tr class="otvara{% if not z.aktivan %} neaktivan{% endif %}" onclick="otvoriProzor(this)"
+        <tr class="otvara moze-neaktivan{% if not z.aktivan %} neaktivan{% endif %}" onclick="otvoriProzor(this)"
             data-prozor="prozor-zaposleni" data-akcija="{{ url_for('zaposleni_forma', sifra=z.sifra_zaposlenog) }}"
             data-naslov="{{ z.ime }} {{ z.prezime }}" data-izmena="da"
             data-polje-ime="{{ z.ime }}" data-polje-prezime="{{ z.prezime }}"
@@ -46,6 +39,8 @@
                 {% endif %}
             </td>
             <td class="akcije" onclick="event.stopPropagation()">
+                <button type="button" class="ikona-dugme" title="Izmeni" aria-label="Izmeni"
+                        onclick="otvoriProzor(this.closest('tr'))">{{ ikona("olovka") }}</button>
                 {% if z.sifra_zaposlenog != session.sifra_zaposlenog %}
                 <form method="post" action="{{ url_for('obrisi_zaposlenog', sifra=z.sifra_zaposlenog) }}"
                       onsubmit="return confirm('Obrisati zaposlenog {{ z.ime }} {{ z.prezime }}?');">
@@ -57,6 +52,10 @@
         {% endfor %}
     </tbody>
 </table>
+
+<button type="button" class="dodaj-novo" title="Novi zaposleni" aria-label="Novi zaposleni" onclick="otvoriProzor(this)"
+        data-prozor="prozor-zaposleni" data-akcija="{{ url_for('zaposleni_forma') }}" data-naslov="Novi zaposleni"
+        data-polje-uloga="Recepcioner">{{ ikona("plus") }}</button>
 
 {% set podaci = prozor.podaci if prozor else {} %}
 <dialog id="prozor-zaposleni" class="prozor" {% if prozor %}data-otvori{% endif %}>

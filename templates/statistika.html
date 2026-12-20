@@ -3,78 +3,143 @@
 
 {% block naslov %}Statistika{% endblock %}
 
-{% block sadrzaj %}
-<div class="zaglavlje-strane">
-    <h1>Statistika</h1>
-</div>
+{% macro legenda(krug, jedinica) %}
+<ul class="legenda">
+    {% for deo in krug.delovi %}
+    <li>
+        <span class="legenda-boja" style="background: {{ deo.boja }}"></span>
+        <span class="legenda-naziv">{{ deo.naziv }}</span>
+        <span class="legenda-vrednost">{% if jedinica == "din" %}{{ deo.vrednost|round|int|dinari }}{% else %}{{ deo.vrednost }}{% endif %}</span>
+        <span class="legenda-udeo">{{ deo.udeo|round|int }}%</span>
+    </li>
+    {% endfor %}
+</ul>
+{% endmacro %}
 
-<form class="alatke" method="get">
-    <div class="period">
-        <a href="{{ url_for('statistika', od=danas, do=danas) }}">Danas</a>
-        <a href="{{ url_for('statistika', od=danas - timedelta(days=6), do=danas) }}">7 dana</a>
-        <a href="{{ url_for('statistika', od=danas - timedelta(days=29), do=danas) }}">30 dana</a>
+{% block sadrzaj %}
+<form class="alatke alatke-statistike" method="get">
+    <div class="izbor-statusa">
+        {% for naziv, pocetak, kraj in periodi %}
+        <a href="{{ url_for('statistika', od=pocetak, do=kraj) }}" {% if od == pocetak and do == kraj %}class="aktivna"{% endif %}>{{ naziv }}</a>
+        {% endfor %}
     </div>
-    <input type="date" name="od" value="{{ od }}" aria-label="Od">
-    <input type="date" name="do" value="{{ do }}" aria-label="Do">
-    <button type="submit" class="sporedno">Prikaži</button>
+    <div class="raspon-datuma">
+        {{ ikona("kalendar", 16) }}
+        <input type="date" name="od" value="{{ od }}" aria-label="Od" onchange="this.form.requestSubmit()">
+        <span>do</span>
+        <input type="date" name="do" value="{{ do }}" aria-label="Do" onchange="this.form.requestSubmit()">
+    </div>
 </form>
 
 <div class="pokazatelji">
     <div><span>Porudžbine</span><strong>{{ broj }}</strong></div>
-    <div><span>Prihod</span><strong>{{ prihod|dinari }}</strong></div>
+    <div><span>Prihod</span><strong>{{ prihod|round|int|dinari }}</strong></div>
     <div><span>Prosečna porudžbina</span><strong>{{ prosek|round|int|dinari }}</strong></div>
+    <div><span>Prosečno čekanje</span><strong>{{ cekanje|round|int }} min</strong></div>
+    <div><span>Odbijeno</span><strong>{{ odbijeno|round|int }}%</strong></div>
 </div>
-<p class="opis-perioda">Prihvaćene i isporučene porudžbine od {{ od.strftime("%d.%m.%Y.") }} do {{ do.strftime("%d.%m.%Y.") }}</p>
 
-{% if broj %}
+{% if ukupno_svih %}
 <div class="grafikoni">
+    <section class="grafikon siroki">
+        <div class="grafikon-vrh">
+            <h2>Prihod po danima</h2>
+            <span>{{ od.strftime("%d.%m.") }} do {{ do.strftime("%d.%m.%Y.") }}</span>
+        </div>
+        {% set najvise_dan = po_danima.values()|map(attribute="iznos")|max %}
+        {% set svaki = ((po_danima|length) / 10)|round(0, "ceil")|int or 1 %}
+        <div class="stubici" style="grid-template-columns: repeat({{ po_danima|length }}, 1fr)" role="img"
+             aria-label="Prihod za svaki dan u izabranom periodu">
+            {% for dan, podaci in po_danima.items() %}
+            <div class="stubic" title="{{ dan.strftime('%d.%m.') }}: {{ podaci.broj }} porudžbina, {{ podaci.iznos|round|int|dinari }}">
+                <span class="stubic-telo" style="height: {{ (podaci.iznos / najvise_dan * 100)|round(1) if najvise_dan else 0 }}%"></span>
+                <span class="stubic-oznaka">{% if loop.index0 % svaki == 0 %}{{ dan.strftime("%d.%m.") }}{% endif %}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
     <section class="grafikon">
-        <h2>Najviše poručivano</h2>
+        <div class="grafikon-vrh"><h2>Prihod po kategorijama</h2></div>
+        {% if krug_kategorija.delovi %}
+        <div class="krug-okvir">
+            <div class="krug" style="background: {{ krug_kategorija.pozadina }}" role="img" aria-label="Udeo kategorija u prihodu">
+                <span><strong>{{ prihod|round|int|dinari }}</strong>ukupno</span>
+            </div>
+            {{ legenda(krug_kategorija, "din") }}
+        </div>
+        {% else %}
+        <p class="prazno">Nema prihoda u ovom periodu.</p>
+        {% endif %}
+    </section>
+
+    <section class="grafikon">
+        <div class="grafikon-vrh"><h2>Najviše poručivano</h2></div>
+        {% if stavke %}
         {% set najvise = stavke[0][1].kolicina %}
         <ul class="trake">
             {% for naziv, podaci in stavke %}
             <li title="{{ naziv }}: {{ podaci.kolicina }} kom, {{ podaci.prihod|dinari }}">
                 <span class="traka-naziv">{{ naziv }}</span>
                 <span class="traka-osnova"><span class="traka" style="width: {{ (podaci.kolicina / najvise * 100)|round(1) }}%"></span></span>
-                <span class="traka-vrednost">{{ podaci.kolicina }} kom · {{ podaci.prihod|dinari }}</span>
+                <span class="traka-vrednost">{{ podaci.kolicina }} kom</span>
             </li>
             {% endfor %}
         </ul>
+        {% else %}
+        <p class="prazno">Nema poručenih stavki u ovom periodu.</p>
+        {% endif %}
     </section>
 
     <section class="grafikon">
-        <h2>Porudžbine po satima</h2>
+        <div class="grafikon-vrh"><h2>Porudžbine po satima</h2></div>
         {% set najvise_sat = po_satima|max %}
-        <div class="stubici" role="img" aria-label="Broj porudžbina za svaki sat u danu">
+        <div class="stubici stubici-sati" role="img" aria-label="Broj porudžbina za svaki sat u danu">
             {% for broj_u_satu in po_satima %}
-            <div class="stubic" title="{{ '%02d' % loop.index0 }}h: {{ broj_u_satu }}">
+            <div class="stubic" title="{{ '%02d' % loop.index0 }}h: {{ broj_u_satu }} porudžbina">
                 <span class="stubic-vrednost">{% if broj_u_satu and broj_u_satu == najvise_sat %}{{ broj_u_satu }}{% endif %}</span>
                 <span class="stubic-telo" style="height: {{ (broj_u_satu / najvise_sat * 100)|round(1) if najvise_sat else 0 }}%"></span>
-                <span class="stubic-sat">{% if loop.index0 % 3 == 0 %}{{ loop.index0 }}h{% endif %}</span>
+                <span class="stubic-oznaka">{% if loop.index0 % 3 == 0 %}{{ loop.index0 }}h{% endif %}</span>
             </div>
             {% endfor %}
         </div>
     </section>
-</div>
 
-<h2 class="naslov-zavrsene">Po sobama</h2>
-{% set najvise_soba = sobe[0][1].iznos %}
-<table class="lista">
-    <thead>
-        <tr><th>Soba</th><th class="broj">Porudžbine</th><th class="broj">Iznos</th><th></th></tr>
-    </thead>
-    <tbody>
-        {% for broj_sobe, podaci in sobe %}
-        <tr>
-            <td><span class="ime-reda">{{ broj_sobe }}</span></td>
-            <td class="broj">{{ podaci.broj }}</td>
-            <td class="broj">{{ podaci.iznos|dinari }}</td>
-            <td class="kolona-traka"><span class="traka-osnova"><span class="traka" style="width: {{ (podaci.iznos / najvise_soba * 100)|round(1) }}%"></span></span></td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+    <section class="grafikon">
+        <div class="grafikon-vrh"><h2>Sve porudžbine po statusu</h2></div>
+        <div class="krug-okvir">
+            <div class="krug" style="background: {{ krug_statusa.pozadina }}" role="img" aria-label="Porudžbine po statusu">
+                <span><strong>{{ ukupno_svih }}</strong>porudžbina</span>
+            </div>
+            {{ legenda(krug_statusa, "") }}
+        </div>
+    </section>
+
+    <section class="grafikon pun">
+        <div class="grafikon-vrh"><h2>Po sobama</h2></div>
+        {% if sobe %}
+        {% set najvise_soba = sobe[0][1].iznos %}
+        <table class="lista lista-ugradjena">
+            <thead>
+                <tr><th>Soba</th><th class="broj">Porudžbine</th><th class="broj">Iznos</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for broj_sobe, podaci in sobe %}
+                <tr>
+                    <td><span class="ime-reda">{{ broj_sobe }}</span></td>
+                    <td class="broj">{{ podaci.broj }}</td>
+                    <td class="broj">{{ podaci.iznos|dinari }}</td>
+                    <td class="kolona-traka"><span class="traka-osnova"><span class="traka" style="width: {{ (podaci.iznos / najvise_soba * 100)|round(1) }}%"></span></span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="prazno">Nema prihvaćenih porudžbina u ovom periodu.</p>
+        {% endif %}
+    </section>
+</div>
 {% else %}
-<p class="prazno">U izabranom periodu nema prihvaćenih ni isporučenih porudžbina.</p>
+<p class="prazno">U izabranom periodu nema porudžbina.</p>
 {% endif %}
 {% endblock %}

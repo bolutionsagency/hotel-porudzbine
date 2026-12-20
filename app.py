@@ -10,8 +10,8 @@ from werkzeug.utils import secure_filename
 
 from datetime import datetime, date, timedelta
 
-from models import (db, Zaposleni, Kategorija, Stavka, Soba, QRKod, Porudzbina, SadrzajPorudzbine, Odluka, Isporuka,
-                    novi_token, MENADZER, RECEPCIONER, IKONE_KATEGORIJA, NA_CEKANJU, PRIHVACENA, ODBIJENA, ISPORUCENA)
+from models import (db, Zaposleni, Kategorija, Stavka, Soba, QRKod, Status, Porudzbina, SadrzajPorudzbine, Odluka,
+                    Isporuka, novi_token, MENADZER, RECEPCIONER, IKONE_KATEGORIJA, NA_CEKANJU, PRIHVACENA, ODBIJENA, ISPORUCENA)
 
 # folder instance je uvek pored app.py, iz kog god foldera da se aplikacija pokrene
 FOLDER_APLIKACIJE = os.path.dirname(os.path.abspath(__file__))
@@ -220,34 +220,73 @@ def pre_koliko(vreme):
 @app.route("/porudzbine")
 @prijava_obavezna
 def porudzbine():
+    prikaz = request.args.get("prikaz", "nove")
     nove = Porudzbina.query.filter_by(sifra_statusa=NA_CEKANJU).order_by(Porudzbina.datum_vreme).all()
     prihvacene = Porudzbina.query.filter_by(sifra_statusa=PRIHVACENA).order_by(Porudzbina.datum_vreme).all()
-    pocetak_dana = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
-    zavrsene = (Porudzbina.query.filter(Porudzbina.sifra_statusa.in_([ODBIJENA, ISPORUCENA]),
-                                        Porudzbina.datum_vreme >= pocetak_dana)
-                .order_by(Porudzbina.datum_vreme.desc()).all())
-    return render_template("porudzbine.html", nove=nove, prihvacene=prihvacene, zavrsene=zavrsene)
+
+    istorija = []
+    status = request.args.get("status", type=int)
+    soba = request.args.get("soba", "").strip()
+    if prikaz == "istorija":
+        upit = Porudzbina.query
+        if status:
+            upit = upit.filter_by(sifra_statusa=status)
+        if soba:
+            upit = upit.filter_by(broj_sobe=soba)
+        istorija = upit.order_by(Porudzbina.datum_vreme.desc()).all()
+    return render_template("porudzbine.html", prikaz=prikaz, nove=nove, prihvacene=prihvacene,
+                           istorija=istorija, status=status, soba=soba, statusi=Status.query.all())
+
+
+def odgovor_akcije(poruka, uspeh=True):
+    # skripta šalje formu bez osvežavanja strane i dobija samo poruku
+    if request.headers.get("X-Requested-With") == "fetch":
+        return jsonify(uspeh=uspeh, poruka=poruka)
+    flash(poruka, "uspeh" if uspeh else "greska")
+    return redirect(request.referrer or url_for("porudzbine"))
+
+
+def procitaj_vreme_cekanja():
+    vreme_cekanja = request.form.get("vreme_cekanja", type=int)
+    # PR5: prihvatanje uz vreme čekanja
+    if vreme_cekanja is None or vreme_cekanja < 1 or vreme_cekanja > 180:
+        return None
+    return vreme_cekanja
 
 
 @app.route("/porudzbine/<int:sifra>/prihvati", methods=["POST"])
 @prijava_obavezna
 def prihvati_porudzbinu(sifra):
     porudzbina = db.get_or_404(Porudzbina, sifra)
-    vreme_cekanja = request.form.get("vreme_cekanja", type=int)
+    vreme_cekanja = procitaj_vreme_cekanja()
     # PR4: odluka se donosi samo za porudžbinu na čekanju
     if porudzbina.sifra_statusa != NA_CEKANJU:
-        flash(f"Porudžbina iz sobe {porudzbina.broj_sobe} je već obrađena.", "greska")
-    # PR5: prihvatanje uz vreme čekanja
-    elif vreme_cekanja is None or vreme_cekanja < 1 or vreme_cekanja > 180:
-        flash("Vreme čekanja mora biti od 1 do 180 minuta.", "greska")
-    else:
-        # PR10: pamti se ko je i kada doneo odluku
-        porudzbina.odluka = Odluka(prihvacena=True, vreme_cekanja=vreme_cekanja,
-                                   sifra_zaposlenog=session["sifra_zaposlenog"])
-        porudzbina.sifra_statusa = PRIHVACENA
-        db.session.commit()
-        flash(f"Porudžbina iz sobe {porudzbina.broj_sobe} je prihvaćena, spremno za {vreme_cekanja} min.", "uspeh")
-    return redirect(url_for("porudzbine"))
+        return odgovor_akcije(f"Porudžbina iz sobe {porudzbina.broj_sobe} je već obrađena.", False)
+    if vreme_cekanja is None:
+        return odgovor_akcije("Vreme čekanja mora biti od 1 do 180 minuta.", False)
+    # PR10: pamti se ko je i kada doneo odluku
+    porudzbina.odluka = Odluka(prihvacena=True, vreme_cekanja=vreme_cekanja,
+                               sifra_zaposlenog=session["sifra_zaposlenog"])
+    porudzbina.sifra_statusa = PRIHVACENA
+    db.session.commit()
+    return odgovor_akcije(f"Porudžbina iz sobe {porudzbina.broj_sobe} je prihvaćena, spremno za {vreme_cekanja} min.")
+
+
+@app.route("/porudzbine/<int:sifra>/vreme", methods=["POST"])
+@prijava_obavezna
+def promeni_vreme_cekanja(sifra):
+    porudzbina = db.get_or_404(Porudzbina, sifra)
+    vreme_cekanja = procitaj_vreme_cekanja()
+    if porudzbina.sifra_statusa != PRIHVACENA:
+        return odgovor_akcije("Vreme može da se promeni samo prihvaćenoj porudžbini.", False)
+    if vreme_cekanja is None:
+        return odgovor_akcije("Vreme čekanja mora biti od 1 do 180 minuta.", False)
+    # novo vreme se računa od ovog trenutka
+    porudzbina.odluka.vreme_cekanja = vreme_cekanja
+    porudzbina.odluka.datum_vreme = datetime.now()
+    porudzbina.odluka.sifra_zaposlenog = session["sifra_zaposlenog"]
+    db.session.commit()
+    return odgovor_akcije(f"Porudžbina iz sobe {porudzbina.broj_sobe} će biti spremna za {vreme_cekanja} min.")
 
 
 @app.route("/porudzbine/<int:sifra>/odbij", methods=["POST"])
@@ -256,17 +295,15 @@ def odbij_porudzbinu(sifra):
     porudzbina = db.get_or_404(Porudzbina, sifra)
     razlog = request.form.get("razlog", "").strip()
     if porudzbina.sifra_statusa != NA_CEKANJU:
-        flash(f"Porudžbina iz sobe {porudzbina.broj_sobe} je već obrađena.", "greska")
+        return odgovor_akcije(f"Porudžbina iz sobe {porudzbina.broj_sobe} je već obrađena.", False)
     # PR5: odbijanje uz razlog, koji gost vidi
-    elif not razlog or len(razlog) > 200:
-        flash("Upišite razlog odbijanja, najviše 200 znakova.", "greska")
-    else:
-        porudzbina.odluka = Odluka(prihvacena=False, razlog_odbijanja=razlog,
-                                   sifra_zaposlenog=session["sifra_zaposlenog"])
-        porudzbina.sifra_statusa = ODBIJENA
-        db.session.commit()
-        flash(f"Porudžbina iz sobe {porudzbina.broj_sobe} je odbijena.", "uspeh")
-    return redirect(url_for("porudzbine"))
+    if not razlog or len(razlog) > 200:
+        return odgovor_akcije("Upišite razlog odbijanja, najviše 200 znakova.", False)
+    porudzbina.odluka = Odluka(prihvacena=False, razlog_odbijanja=razlog,
+                               sifra_zaposlenog=session["sifra_zaposlenog"])
+    porudzbina.sifra_statusa = ODBIJENA
+    db.session.commit()
+    return odgovor_akcije(f"Porudžbina iz sobe {porudzbina.broj_sobe} je odbijena.")
 
 
 @app.route("/porudzbine/<int:sifra>/isporuci", methods=["POST"])
@@ -275,13 +312,31 @@ def isporuci_porudzbinu(sifra):
     porudzbina = db.get_or_404(Porudzbina, sifra)
     # PR6: isporučuje se samo prihvaćena porudžbina
     if porudzbina.sifra_statusa != PRIHVACENA:
-        flash(f"Porudžbina iz sobe {porudzbina.broj_sobe} nije prihvaćena ili je već isporučena.", "greska")
+        return odgovor_akcije(f"Porudžbina iz sobe {porudzbina.broj_sobe} nije prihvaćena ili je već isporučena.",
+                              False)
+    porudzbina.isporuka = Isporuka(sifra_zaposlenog=session["sifra_zaposlenog"])
+    porudzbina.sifra_statusa = ISPORUCENA
+    db.session.commit()
+    return odgovor_akcije(f"Porudžbina iz sobe {porudzbina.broj_sobe} je isporučena.")
+
+
+@app.route("/porudzbine/<int:sifra>/vrati", methods=["POST"])
+@prijava_obavezna
+def vrati_porudzbinu(sifra):
+    porudzbina = db.get_or_404(Porudzbina, sifra)
+    # greška se ispravlja korak unazad: isporučena postaje prihvaćena, a odluka se poništava
+    if porudzbina.sifra_statusa == ISPORUCENA:
+        db.session.delete(porudzbina.isporuka)
+        porudzbina.sifra_statusa = PRIHVACENA
+        poruka = f"Porudžbina iz sobe {porudzbina.broj_sobe} je vraćena među prihvaćene."
+    elif porudzbina.sifra_statusa in (PRIHVACENA, ODBIJENA):
+        db.session.delete(porudzbina.odluka)
+        porudzbina.sifra_statusa = NA_CEKANJU
+        poruka = f"Porudžbina iz sobe {porudzbina.broj_sobe} je vraćena na čekanje."
     else:
-        porudzbina.isporuka = Isporuka(sifra_zaposlenog=session["sifra_zaposlenog"])
-        porudzbina.sifra_statusa = ISPORUCENA
-        db.session.commit()
-        flash(f"Porudžbina iz sobe {porudzbina.broj_sobe} je isporučena.", "uspeh")
-    return redirect(url_for("porudzbine"))
+        return odgovor_akcije(f"Porudžbina iz sobe {porudzbina.broj_sobe} je već na čekanju.", False)
+    db.session.commit()
+    return odgovor_akcije(poruka)
 
 
 @app.route("/prijava", methods=["GET", "POST"])
@@ -672,12 +727,10 @@ def prikazi_ponudu_menadzeru(prozor_stavke=None, prozor_kategorije=None):
     if pretraga:
         stavke = [s for s in stavke if pretraga.lower() in s.naziv.lower()]
     kategorije = Kategorija.query.order_by(Kategorija.naziv).all()
-    iskljucenih = Stavka.query.filter_by(aktivna=False).count()
-    otvori_kategorije = prozor_kategorije is not None or request.args.get("panel") == "kategorije"
     return render_template("ponuda.html", stavke=stavke, kategorije=kategorije, ikone=IKONE_KATEGORIJA,
                            pretraga=pretraga, sifra_kategorije=sifra_kategorije, stanje=stanje,
-                           iskljucenih=iskljucenih, prozor=prozor_stavke, prozor_kategorije=prozor_kategorije,
-                           otvori_kategorije=otvori_kategorije)
+                           ukupno_stavki=Stavka.query.count(), prozor=prozor_stavke,
+                           prozor_kategorije=prozor_kategorije)
 
 
 @app.route("/kategorije/nova", methods=["POST"])
@@ -704,7 +757,7 @@ def kategorija_forma(sifra=None):
         greska = "Izaberite ikonu."
 
     if greska:
-        return prikazi_ponudu_menadzeru(prozor_kategorije={"akcija": request.path, "izmena": kategorija is not None,
+        return prikazi_ponudu_menadzeru(prozor_kategorije={"akcija": request.path, "kategorija": kategorija,
                                                            "podaci": request.form, "greske": [greska]})
 
     if kategorija is None:
@@ -714,7 +767,7 @@ def kategorija_forma(sifra=None):
     kategorija.ikona = ikona
     db.session.commit()
     flash(f"Kategorija „{naziv}“ je sačuvana.", "uspeh")
-    return redirect(url_for("ponuda", panel="kategorije"))
+    return redirect(url_for("ponuda", kategorija=kategorija.sifra_kategorije))
 
 
 @app.route("/kategorije/<int:sifra>/brisanje", methods=["POST"])
@@ -724,11 +777,11 @@ def obrisi_kategoriju(sifra):
     kategorija = db.get_or_404(Kategorija, sifra)
     if kategorija.stavke:
         flash(f"Kategorija „{kategorija.naziv}“ ima stavke i ne može da se obriše.", "greska")
-        return redirect(url_for("ponuda", panel="kategorije"))
+        return redirect(url_for("ponuda", kategorija=sifra))
     db.session.delete(kategorija)
     db.session.commit()
     flash(f"Kategorija „{kategorija.naziv}“ je obrisana.", "uspeh")
-    return redirect(url_for("ponuda", panel="kategorije"))
+    return redirect(url_for("ponuda"))
 
 
 def procitaj_datum(tekst):
@@ -736,6 +789,29 @@ def procitaj_datum(tekst):
         return datetime.strptime(tekst, "%Y-%m-%d").date()
     except ValueError:
         return None
+
+
+# boje grafikona, proverene da se razlikuju i kod slabijeg raspoznavanja boja
+BOJE_GRAFIKONA = ["#0094a6", "#e07a2f", "#3e6fd8", "#b8870f", "#8a5cd6", "#d4507f"]
+BOJE_STATUSA = {NA_CEKANJU: "#d19a00", PRIHVACENA: "#1b5e66", ODBIJENA: "#b42318", ISPORUCENA: "#1f7a4d"}
+
+
+def krug(delovi):
+    # delovi su parovi (naziv, vrednost, boja); vraća udele i CSS za kružni grafikon
+    ukupno = float(sum(vrednost for _, vrednost, _ in delovi))
+    rezultat = []
+    boje = []
+    pocetak = 0
+    for naziv, vrednost, boja in delovi:
+        udeo = float(vrednost) / ukupno * 100 if ukupno else 0
+        # tanak beli razmak između delova kruga
+        razmak = 0.5 if len(delovi) > 1 and udeo > 1 else 0
+        boje.append(f"{boja} {pocetak:.2f}% {pocetak + udeo - razmak:.2f}%")
+        if razmak:
+            boje.append(f"#fff {pocetak + udeo - razmak:.2f}% {pocetak + udeo:.2f}%")
+        rezultat.append({"naziv": naziv, "vrednost": vrednost, "udeo": udeo, "boja": boja})
+        pocetak += udeo
+    return {"delovi": rezultat, "pozadina": "conic-gradient(" + ", ".join(boje) + ")" if boje else ""}
 
 
 @app.route("/statistika")
@@ -750,21 +826,29 @@ def statistika():
         od, do = None, None
     if od is None:
         od, do = danas - timedelta(days=29), danas
+    periodi = [("Danas", danas, danas), ("7 dana", danas - timedelta(days=6), danas),
+               ("30 dana", danas - timedelta(days=29), danas), ("Ovaj mesec", danas.replace(day=1), danas),
+               ("90 dana", danas - timedelta(days=89), danas)]
 
-    # proces 3: računaju se samo prihvaćene i isporučene porudžbine iz izabranog perioda
-    porudzbine = Porudzbina.query.filter(
-        Porudzbina.sifra_statusa.in_([PRIHVACENA, ISPORUCENA]),
+    sve = Porudzbina.query.filter(
         Porudzbina.datum_vreme >= datetime.combine(od, datetime.min.time()),
         Porudzbina.datum_vreme < datetime.combine(do + timedelta(days=1), datetime.min.time()),
     ).all()
+    # proces 3: prihod i promet računaju se samo od prihvaćenih i isporučenih porudžbina
+    porudzbine = [p for p in sve if p.sifra_statusa in (PRIHVACENA, ISPORUCENA)]
 
-    po_stavkama = {}
+    dani = [od + timedelta(days=i) for i in range((do - od).days + 1)]
+    po_danima = {dan: {"broj": 0, "iznos": 0} for dan in dani}
     po_satima = [0] * 24
+    po_stavkama = {}
+    po_kategorijama = {}
     po_sobama = {}
     prihod = 0
     for p in porudzbine:
         iznos = p.ukupno()
         prihod += iznos
+        po_danima[p.datum_vreme.date()]["broj"] += 1
+        po_danima[p.datum_vreme.date()]["iznos"] += iznos
         po_satima[p.datum_vreme.hour] += 1
         soba = po_sobama.setdefault(p.broj_sobe, {"broj": 0, "iznos": 0})
         soba["broj"] += 1
@@ -773,12 +857,31 @@ def statistika():
             stavka = po_stavkama.setdefault(red.stavka.naziv, {"kolicina": 0, "prihod": 0})
             stavka["kolicina"] += red.kolicina
             stavka["prihod"] += red.kolicina * red.cena
+            naziv_kategorije = red.stavka.kategorija.naziv
+            po_kategorijama[naziv_kategorije] = po_kategorijama.get(naziv_kategorije, 0) + red.kolicina * red.cena
 
-    stavke = sorted(po_stavkama.items(), key=lambda par: par[1]["kolicina"], reverse=True)
+    kategorije = sorted(po_kategorijama.items(), key=lambda par: par[1], reverse=True)
+    # posle šeste kategorije ostale se sabiraju u jedan deo, da boje ostanu razlučive
+    if len(kategorije) > 6:
+        kategorije = kategorije[:5] + [("Ostalo", sum(iznos for _, iznos in kategorije[5:]))]
+    krug_kategorija = krug([(naziv, iznos, BOJE_GRAFIKONA[i]) for i, (naziv, iznos) in enumerate(kategorije)])
+
+    statusi = Status.query.order_by(Status.sifra_statusa).all()
+    krug_statusa = krug([(s.naziv, sum(1 for p in sve if p.sifra_statusa == s.sifra_statusa),
+                          BOJE_STATUSA[s.sifra_statusa]) for s in statusi])
+
+    odlucene = [p for p in sve if p.odluka]
+    odbijene = sum(1 for p in odlucene if not p.odluka.prihvacena)
+    cekanja = [p.odluka.vreme_cekanja for p in odlucene if p.odluka.prihvacena]
+
+    stavke = sorted(po_stavkama.items(), key=lambda par: par[1]["kolicina"], reverse=True)[:8]
     sobe = sorted(po_sobama.items(), key=lambda par: par[1]["iznos"], reverse=True)
-    return render_template("statistika.html", od=od, do=do, danas=danas, broj=len(porudzbine), prihod=prihod,
-                           prosek=prihod / len(porudzbine) if porudzbine else 0, stavke=stavke,
-                           po_satima=po_satima, sobe=sobe, timedelta=timedelta)
+    return render_template("statistika.html", od=od, do=do, periodi=periodi, broj=len(porudzbine), prihod=prihod,
+                           prosek=prihod / len(porudzbine) if porudzbine else 0,
+                           odbijeno=odbijene / len(odlucene) * 100 if odlucene else 0,
+                           cekanje=sum(cekanja) / len(cekanja) if cekanja else 0,
+                           po_danima=po_danima, po_satima=po_satima, stavke=stavke, sobe=sobe,
+                           krug_kategorija=krug_kategorija, krug_statusa=krug_statusa, ukupno_svih=len(sve))
 
 
 if __name__ == "__main__":
