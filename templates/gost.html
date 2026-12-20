@@ -11,6 +11,7 @@
     3: ("Odbijena", "Porudžbina je odbijena."),
     4: ("Isporučena", "Porudžbina je isporučena. Prijatno!"),
 } %}
+{% macro zaglavlje() %}
 <header class="gost-zaglavlje">
     <span class="logo-znak">{{ hotel.naziv.split()[-1][0] }}</span>
     <div>
@@ -18,16 +19,37 @@
         <h1>Soba {{ soba.broj_sobe }}</h1>
     </div>
 </header>
+{% endmacro %}
 
 <section class="ekran" id="ekran-ponuda">
+    <div class="naslovna" {% if naslovna %}style="background-image: url('{{ naslovna }}')"{% endif %}>
+        <div class="naslovna-vrh">
+            <span class="naslovna-hotel">{{ hotel.naziv }}</span>
+            <span class="naslovna-soba">Soba {{ soba.broj_sobe }}</span>
+        </div>
+        <div class="naslovna-tekst">
+            <span class="stavka-linija"></span>
+            <h1>Poručivanje u sobu</h1>
+            <p>Hrana, piće i usluge hotela, dostavljeni do vaših vrata.</p>
+        </div>
+    </div>
+
     {% if ponuda|length > 1 %}
     <div class="izbor-dela">
-        <select aria-label="Deo ponude" onchange="idiNaDeo(this)">
-            <option value="">Izaberite deo ponude</option>
+        <button type="button" class="izbor-dela-dugme" aria-expanded="false" onclick="otvoriIzborDela(this)">
+            <span>Izaberite deo ponude</span>
+        </button>
+        <ul class="izbor-dela-lista">
             {% for kategorija, stavke in ponuda %}
-            <option value="kategorija-{{ kategorija.sifra_kategorije }}">{{ kategorija.naziv }}</option>
+            <li>
+                <button type="button" onclick="idiNaDeo('kategorija-{{ kategorija.sifra_kategorije }}')">
+                    {{ ikona(kategorija.ikona, 18) }}
+                    <span>{{ kategorija.naziv }}</span>
+                    <small>{{ stavke|length }}</small>
+                </button>
+            </li>
             {% endfor %}
-        </select>
+        </ul>
     </div>
     {% endif %}
 
@@ -107,6 +129,7 @@
 </section>
 
 <section class="ekran" id="ekran-porudzbine" hidden>
+    {{ zaglavlje() }}
     <h2 class="naslov-ekrana">Moje porudžbine</h2>
     {% for p in porudzbine %}
     {% set oznaka, poruka = statusi_gostu[p.sifra_statusa] %}
@@ -138,6 +161,7 @@
 </section>
 
 <section class="ekran" id="ekran-info" hidden>
+    {{ zaglavlje() }}
     <h2 class="naslov-ekrana">Dobro došli</h2>
     <p class="info-uvod">Sve što vam treba tokom boravka.</p>
 

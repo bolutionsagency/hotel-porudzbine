@@ -141,8 +141,12 @@ def prikazi_ponudu(soba, token, prozor=None):
                                           Porudzbina.datum_vreme >= pocetak_dana)
                   .order_by(Porudzbina.datum_vreme.desc()).all())
     aktivnih = sum(1 for p in porudzbine if p.sifra_statusa in (NA_CEKANJU, PRIHVACENA))
+    # naslovna slika hotela je fajl static/slike/naslovna.jpg; dok ga nema, prikazuje se samo podloga u bojama
+    naslovna = None
+    if os.path.exists(os.path.join(FOLDER_SLIKE, "naslovna.jpg")):
+        naslovna = url_for("static", filename="slike/naslovna.jpg")
     return render_template("gost.html", soba=soba, token=token, ponuda=ponuda, porudzbine=porudzbine,
-                           aktivnih=aktivnih, prozor=prozor, hotel=HOTEL)
+                           aktivnih=aktivnih, prozor=prozor, hotel=HOTEL, naslovna=naslovna)
 
 
 @app.route("/soba/<token>")

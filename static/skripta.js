@@ -297,13 +297,23 @@ function prikaziEkran(ime) {
     window.scrollTo(0, 0);
 }
 
-function idiNaDeo(izbor) {
-    const deo = document.getElementById(izbor.value);
-    if (deo) {
-        deo.scrollIntoView({ behavior: "smooth" });
-    }
-    izbor.value = "";
+function otvoriIzborDela(dugme) {
+    const otvoren = dugme.getAttribute("aria-expanded") === "true";
+    dugme.setAttribute("aria-expanded", !otvoren);
 }
+
+function idiNaDeo(id) {
+    document.querySelector(".izbor-dela-dugme").setAttribute("aria-expanded", "false");
+    document.getElementById(id).scrollIntoView({ behavior: "smooth" });
+}
+
+// padajući meni se zatvara klikom bilo gde van njega
+document.addEventListener("click", function (dogadjaj) {
+    const dugme = document.querySelector(".izbor-dela-dugme");
+    if (dugme && !dogadjaj.target.closest(".izbor-dela")) {
+        dugme.setAttribute("aria-expanded", "false");
+    }
+});
 
 function uDinarima(iznos) {
     return iznos.toLocaleString("sr-RS", { maximumFractionDigits: 2 }) + " din";
