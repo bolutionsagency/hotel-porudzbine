@@ -11,28 +11,26 @@
     3: ("Odbijena", "Porudžbina je odbijena."),
     4: ("Isporučena", "Porudžbina je isporučena. Prijatno!"),
 } %}
-{% macro zaglavlje() %}
-<header class="gost-zaglavlje">
-    <span class="logo-znak">{{ hotel.naziv.split()[-1][0] }}</span>
-    <div>
-        <span>{{ hotel.naziv }}</span>
-        <h1>Soba {{ soba.broj_sobe }}</h1>
+{% macro naslovni_deo(naslov, opis, vrsta="") %}
+<div class="naslovna {{ vrsta }}" {% if naslovna %}style="background-image: url('{{ naslovna }}')"{% endif %}>
+    <div class="naslovna-vrh">
+        <span class="naslovna-hotel">{{ hotel.naziv }}</span>
+        <span class="naslovna-soba">Soba {{ soba.broj_sobe }}</span>
     </div>
-</header>
+    <div class="naslovna-tekst">
+        <span class="stavka-linija"></span>
+        <h1>{{ naslov }}</h1>
+        <p>{{ opis }}</p>
+    </div>
+</div>
+{% endmacro %}
+
+{% macro naslov_odeljka(tekst) %}
+<div class="kategorija-naslov"><span></span><h2>{{ tekst }}</h2><span></span></div>
 {% endmacro %}
 
 <section class="ekran" id="ekran-ponuda">
-    <div class="naslovna" {% if naslovna %}style="background-image: url('{{ naslovna }}')"{% endif %}>
-        <div class="naslovna-vrh">
-            <span class="naslovna-hotel">{{ hotel.naziv }}</span>
-            <span class="naslovna-soba">Soba {{ soba.broj_sobe }}</span>
-        </div>
-        <div class="naslovna-tekst">
-            <span class="stavka-linija"></span>
-            <h1>Poručivanje u sobu</h1>
-            <p>Hrana, piće i usluge hotela, dostavljeni do vaših vrata.</p>
-        </div>
-    </div>
+    {{ naslovni_deo("Poručivanje u sobu", "Hrana, piće i usluge hotela, dostavljeni do vaših vrata.") }}
 
     {% if ponuda|length > 1 %}
     <div class="izbor-dela">
@@ -129,41 +127,49 @@
 </section>
 
 <section class="ekran" id="ekran-porudzbine" hidden>
-    {{ zaglavlje() }}
-    <h2 class="naslov-ekrana">Moje porudžbine</h2>
-    {% for p in porudzbine %}
-    {% set oznaka, poruka = statusi_gostu[p.sifra_statusa] %}
-    <div class="moja-porudzbina">
-        <div class="moja-porudzbina-vrh">
-            <span class="status status-{{ p.sifra_statusa }}">{{ oznaka }}</span>
-            <span>{{ p.datum_vreme.strftime("%H:%M") }}</span>
+    {{ naslovni_deo("Moje porudžbine", "Porudžbine iz vaše sobe od danas i dokle su stigle.", "mala") }}
+
+    <div id="moje-porudzbine" data-osvezavanje="15">
+        {% for p in porudzbine %}
+        {% set oznaka, poruka = statusi_gostu[p.sifra_statusa] %}
+        {% set korak = {1: 1, 2: 2, 4: 3}.get(p.sifra_statusa, 0) %}
+        <div class="moja-porudzbina">
+            <div class="moja-porudzbina-vrh">
+                <span class="moja-oznaka{% if p.sifra_statusa == 3 %} odbijena{% endif %}">{{ oznaka }}</span>
+                <span>{{ p.datum_vreme.strftime("%H:%M") }}</span>
+            </div>
+            {% if korak %}
+            <ol class="tok-porudzbine">
+                {% for naziv in ["Primljena", "U pripremi", "Isporučena"] %}
+                <li {% if loop.index <= korak %}class="prosao"{% endif %}><span></span>{{ naziv }}</li>
+                {% endfor %}
+            </ol>
+            {% endif %}
+            <p class="moja-poruka">{{ poruka }}</p>
+            {% if p.sifra_statusa == 2 %}
+            <p class="gost-napomena">{{ ikona("sat", 15) }} Spremno oko {{ p.ocekivano_vreme().strftime("%H:%M") }}</p>
+            {% elif p.sifra_statusa == 3 and p.odluka.razlog_odbijanja %}
+            <p class="gost-napomena odbijena">{{ p.odluka.razlog_odbijanja }}</p>
+            {% endif %}
+            <ul>
+                {% for red in p.sadrzaj %}
+                <li><span>{{ red.kolicina }}× {{ red.stavka.naziv }}</span><span>{{ (red.kolicina * red.cena)|dinari }}</span></li>
+                {% endfor %}
+            </ul>
+            <div class="zbir"><span>Ukupno</span><strong>{{ p.ukupno()|dinari }}</strong></div>
         </div>
-        <p>{{ poruka }}</p>
-        {% if p.sifra_statusa == 2 %}
-        <p class="gost-napomena">Spremno oko {{ p.ocekivano_vreme().strftime("%H:%M") }}.</p>
-        {% elif p.sifra_statusa == 3 and p.odluka.razlog_odbijanja %}
-        <p class="gost-napomena odbijena">{{ p.odluka.razlog_odbijanja }}</p>
-        {% endif %}
-        <ul>
-            {% for red in p.sadrzaj %}
-            <li><span>{{ red.kolicina }}× {{ red.stavka.naziv }}</span><span>{{ (red.kolicina * red.cena)|dinari }}</span></li>
-            {% endfor %}
-        </ul>
-        <div class="zbir"><span>Ukupno</span><strong>{{ p.ukupno()|dinari }}</strong></div>
+        {% else %}
+        <div class="prazan-ekran">
+            <span class="stavka-linija"></span>
+            <p>Danas još nemate porudžbina.</p>
+            <button type="button" class="dugme-dodaj" onclick="prikaziEkran('ponuda')">Pogledaj ponudu</button>
+        </div>
+        {% endfor %}
     </div>
-    {% else %}
-    <div class="prazan-ekran">
-        <span class="kockica-ikona">{{ ikona("porudzbine", 22) }}</span>
-        <p>Danas još nemate porudžbina.</p>
-        <button type="button" class="sporedno" onclick="prikaziEkran('ponuda')">Pogledaj ponudu</button>
-    </div>
-    {% endfor %}
 </section>
 
 <section class="ekran" id="ekran-info" hidden>
-    {{ zaglavlje() }}
-    <h2 class="naslov-ekrana">Dobro došli</h2>
-    <p class="info-uvod">Sve što vam treba tokom boravka.</p>
+    {{ naslovni_deo("Dobro došli", "Sve što vam treba tokom boravka na jednom mestu.", "mala") }}
 
     <div class="info-kartica wifi-kartica">
         <span class="info-ikona">{{ ikona("wifi", 20) }}</span>
@@ -175,32 +181,39 @@
         </div>
     </div>
 
-    <div class="info-mreza">
-        <div class="info-kartica">
-            <span class="info-ikona">{{ ikona("sobe", 20) }}</span>
-            <div><span>Prijava</span><strong>{{ hotel.prijava }}</strong></div>
+    {{ naslov_odeljka("Boravak") }}
+    <div class="info-lista">
+        <div class="info-red">
+            <span class="info-ikona">{{ ikona("sobe", 18) }}</span>
+            <span>Prijava</span>
+            <strong>{{ hotel.prijava }}</strong>
         </div>
-        <div class="info-kartica">
-            <span class="info-ikona">{{ ikona("sat", 20) }}</span>
-            <div><span>Odjava</span><strong>{{ hotel.odjava }}</strong></div>
+        <div class="info-red">
+            <span class="info-ikona">{{ ikona("sat", 18) }}</span>
+            <span>Odjava</span>
+            <strong>{{ hotel.odjava }}</strong>
+        </div>
+        <div class="info-red">
+            <span class="info-ikona">{{ ikona("hrana", 18) }}</span>
+            <span>Doručak</span>
+            <strong>{{ hotel.dorucak }}</strong>
         </div>
     </div>
 
-    <div class="info-kartica">
-        <span class="info-ikona">{{ ikona("hrana", 20) }}</span>
-        <div><span>Doručak</span><strong>{{ hotel.dorucak }}</strong></div>
+    {{ naslov_odeljka("Kontakt") }}
+    <div class="info-lista">
+        <div class="info-red">
+            <span class="info-ikona">{{ ikona("telefon", 18) }}</span>
+            <span>Recepcija, 0 do 24 h</span>
+            <strong>{{ hotel.telefon }}</strong>
+        </div>
+        <div class="info-red">
+            <span class="info-ikona">{{ ikona("lokacija", 18) }}</span>
+            <span>Adresa</span>
+            <strong>{{ hotel.adresa }}</strong>
+        </div>
     </div>
-
-    <div class="info-kartica">
-        <span class="info-ikona">{{ ikona("telefon", 20) }}</span>
-        <div><span>Recepcija, 0 do 24 h</span><strong>{{ hotel.telefon }}</strong></div>
-        <a class="dugme" href="tel:{{ hotel.telefon|replace(' ', '') }}">Pozovi</a>
-    </div>
-
-    <div class="info-kartica">
-        <span class="info-ikona">{{ ikona("lokacija", 20) }}</span>
-        <div><span>Adresa</span><strong>{{ hotel.adresa }}</strong></div>
-    </div>
+    <a class="dugme-dodaj dugme-pozovi" href="tel:{{ hotel.telefon|replace(' ', '') }}">{{ ikona("telefon", 15) }} Pozovi recepciju</a>
 </section>
 
 <nav class="gost-meni" aria-label="Glavni meni">
@@ -209,7 +222,7 @@
     </button>
     <button type="button" data-ekran="porudzbine" onclick="prikaziEkran('porudzbine')">
         {{ ikona("porudzbine", 22) }}<span>Porudžbine</span>
-        {% if aktivnih %}<span class="broj-aktivnih">{{ aktivnih }}</span>{% endif %}
+        <span id="oznaka-porudzbina">{% if aktivnih %}<span class="broj-aktivnih">{{ aktivnih }}</span>{% endif %}</span>
     </button>
     <a href="tel:{{ hotel.telefon|replace(' ', '') }}">
         {{ ikona("telefon", 22) }}<span>Recepcija</span>

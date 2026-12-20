@@ -1808,26 +1808,111 @@ html:has(body.gost) {
     font-weight: 600;
 }
 
-.naslov-ekrana {
-    margin: 8px 0 12px;
-    font-size: 20px;
-    font-weight: 600;
+.naslovna.mala {
+    min-height: 200px;
+}
+
+.naslovna.mala h1 {
+    font-size: 24px;
 }
 
 #ekran-porudzbine .moja-porudzbina {
-    margin-bottom: 10px;
-    padding: 14px 16px;
+    margin-bottom: 14px;
+    padding: 18px 18px 16px;
     border: 1px solid var(--linija);
-    border-radius: 16px;
+    border-radius: 14px;
     background: var(--povrsina);
+}
+
+#ekran-porudzbine .moja-porudzbina:last-child {
+    border-bottom: 1px solid var(--linija);
+}
+
+.moja-oznaka {
+    color: var(--akcenat);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+}
+
+.moja-oznaka.odbijena {
+    color: var(--greska);
+}
+
+.tok-porudzbine {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 16px 0 12px;
+    padding: 0;
+    list-style: none;
+}
+
+.tok-porudzbine li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: var(--tekst-slabiji);
+    font-size: 11px;
+    text-align: center;
+}
+
+/* linija između koraka */
+.tok-porudzbine li::before {
+    content: "";
+    position: absolute;
+    top: 5px;
+    right: 50%;
+    left: -50%;
+    height: 2px;
+    background: var(--linija);
+}
+
+.tok-porudzbine li:first-child::before {
+    display: none;
+}
+
+.tok-porudzbine li span {
+    position: relative;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--linija);
+    border-radius: 50%;
+    background: var(--povrsina);
+}
+
+.tok-porudzbine li.prosao {
+    color: var(--tekst);
+    font-weight: 500;
+}
+
+.tok-porudzbine li.prosao::before {
+    background: var(--akcenat);
+}
+
+.tok-porudzbine li.prosao span {
+    border-color: var(--akcenat);
+    background: var(--akcenat);
+}
+
+.moja-poruka {
+    color: var(--tekst-slabiji);
+}
+
+.gost-napomena {
+    display: flex;
+    align-items: center;
+    gap: 6px;
 }
 
 .prazan-ekran {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
-    padding: 48px 16px;
+    gap: 14px;
+    padding: 40px 16px;
     color: var(--tekst-slabiji);
     text-align: center;
 }
@@ -1836,20 +1921,34 @@ html:has(body.gost) {
     margin: 0;
 }
 
-.info-uvod {
-    margin: -4px 0 16px;
-    color: var(--tekst-slabiji);
+.prazan-ekran .stavka-linija {
+    width: 50px;
+    margin: 0;
+}
+
+.prazan-ekran .dugme-dodaj:hover,
+.dugme-pozovi:hover {
+    color: #fff;
+}
+
+.info-ikona {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: rgba(184, 145, 74, 0.12);
+    color: var(--akcenat);
 }
 
 .info-kartica {
     display: flex;
     align-items: center;
     gap: 14px;
-    margin-bottom: 10px;
-    padding: 14px 16px;
-    border: 1px solid var(--linija);
-    border-radius: 16px;
-    background: var(--povrsina);
+    margin-bottom: 24px;
+    padding: 18px;
+    border-radius: 14px;
 }
 
 .info-kartica > div {
@@ -1859,67 +1958,82 @@ html:has(body.gost) {
     min-width: 0;
 }
 
-.info-kartica span {
+.wifi-kartica {
+    background: linear-gradient(160deg, var(--brend) 0%, var(--meni) 80%);
+    color: #fff;
+}
+
+.wifi-kartica span {
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 12px;
+}
+
+.wifi-kartica .info-ikona {
+    align-self: flex-start;
+    background: rgba(184, 145, 74, 0.18);
+}
+
+.wifi-kartica strong {
+    margin-bottom: 8px;
+    font-size: 17px;
+    font-weight: 500;
+}
+
+.wifi-kartica strong:last-child {
+    margin-bottom: 0;
+}
+
+.lozinka-wifi {
+    color: var(--akcenat);
+    font-family: Consolas, "Courier New", monospace;
+    letter-spacing: 0.08em;
+    user-select: all;
+}
+
+.info-lista {
+    margin-bottom: 24px;
+    overflow: hidden;
+    border: 1px solid var(--linija);
+    border-radius: 14px;
+    background: var(--povrsina);
+}
+
+.info-red {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 14px;
+    align-items: center;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--linija);
+}
+
+.info-red:last-child {
+    border-bottom: none;
+}
+
+.info-red .info-ikona {
+    grid-row: span 2;
+}
+
+.info-red span:not(.info-ikona) {
     color: var(--tekst-slabiji);
     font-size: 12px;
 }
 
-.info-kartica strong {
+.info-red strong {
     font-weight: 600;
+    line-height: 1.35;
 }
 
-.info-ikona {
-    display: grid;
-    flex-shrink: 0;
-    place-items: center;
-    align-self: flex-start;
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-    background: var(--brend-svetla);
-    color: var(--brend);
-}
-
-.info-kartica .dugme {
-    height: 36px;
-    padding: 0 14px;
-    font-size: 13px;
-}
-
-.wifi-kartica {
-    border-color: var(--meni);
-    background: var(--meni);
-    color: var(--meni-tekst);
-}
-
-.wifi-kartica span {
-    color: var(--meni-tekst-slabiji);
-}
-
-.wifi-kartica .info-ikona {
-    background: var(--meni-svetliji);
-    color: var(--akcenat);
-}
-
-.wifi-kartica strong {
-    margin-bottom: 6px;
-    font-size: 16px;
-}
-
-.lozinka-wifi {
-    font-family: Consolas, "Courier New", monospace;
-    letter-spacing: 0.04em;
-    user-select: all;
-}
-
-.info-mreza {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-}
-
-.info-mreza .info-kartica {
-    margin-bottom: 10px;
+.dugme-pozovi {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 14px;
+    text-decoration: none;
 }
 
 .potvrda-telo .sporedno {

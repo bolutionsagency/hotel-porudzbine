@@ -106,7 +106,7 @@ function osveziStranu() {
         })
         .then(function (html) {
             const nova = new DOMParser().parseFromString(html, "text/html");
-            ["#tabla", ".meni nav"].forEach(function (izbor) {
+            ["#tabla", ".meni nav", "#moje-porudzbine", "#oznaka-porudzbina"].forEach(function (izbor) {
                 const staro = document.querySelector(izbor);
                 const novo = nova.querySelector(izbor);
                 if (staro && novo && staro.innerHTML !== novo.innerHTML) {
@@ -179,6 +179,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const porudzbina = document.getElementById("forma-porudzbina");
     if (porudzbina) {
         pripremiPorudzbinu(porudzbina);
+        const ekran = location.hash.slice(1);
+        if (document.getElementById("ekran-" + ekran)) {
+            prikaziEkran(ekran);
+        }
     }
     document.querySelectorAll("dialog.prozor").forEach(function (prozor) {
         prozor.addEventListener("click", function (dogadjaj) {
@@ -286,7 +290,8 @@ function pripremiZonuSlike(zona) {
     });
 }
 
-// gost menja ekran preko donjeg menija, bez učitavanja nove strane
+// gost menja ekran preko donjeg menija, bez učitavanja nove strane;
+// ekran se pamti u adresi (#info), pa osvežavanje strane ostaje na istom ekranu
 function prikaziEkran(ime) {
     document.querySelectorAll(".ekran").forEach(function (ekran) {
         ekran.hidden = ekran.id !== "ekran-" + ime;
@@ -294,6 +299,7 @@ function prikaziEkran(ime) {
     document.querySelectorAll(".gost-meni [data-ekran]").forEach(function (dugme) {
         dugme.classList.toggle("aktivan", dugme.dataset.ekran === ime);
     });
+    history.replaceState(null, "", ime === "ponuda" ? location.pathname : "#" + ime);
     window.scrollTo(0, 0);
 }
 
