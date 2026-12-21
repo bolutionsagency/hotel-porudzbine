@@ -40,6 +40,15 @@ NAJVECA_SLIKA = 3 * 1024 * 1024
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 
 
+@app.url_defaults
+def verzija_statickog_fajla(endpoint, vrednosti):
+    # telefon pamti stari stil i skriptu; uz adresu ide vreme izmene fajla, pa se posle izmene učita nova verzija
+    if endpoint == "static" and "filename" in vrednosti:
+        putanja = os.path.join(app.static_folder, vrednosti["filename"])
+        if os.path.exists(putanja):
+            vrednosti["v"] = int(os.path.getmtime(putanja))
+
+
 def vrsta_slike(fajl):
     pocetak = fajl.read(12)
     fajl.seek(0)

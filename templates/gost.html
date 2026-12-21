@@ -18,7 +18,6 @@
         <span class="naslovna-soba">Soba {{ soba.broj_sobe }}</span>
     </div>
     <div class="naslovna-tekst">
-        <span class="stavka-linija"></span>
         <h1>{{ naslov }}</h1>
         <p>{{ opis }}</p>
     </div>
@@ -26,7 +25,7 @@
 {% endmacro %}
 
 {% macro naslov_odeljka(tekst) %}
-<div class="kategorija-naslov"><span></span><h2>{{ tekst }}</h2><span></span></div>
+<h2 class="naslov-odeljka">{{ tekst }}</h2>
 {% endmacro %}
 
 <section class="ekran" id="ekran-ponuda">
@@ -56,11 +55,7 @@
           data-soba="Soba {{ soba.broj_sobe }}">
         {% for kategorija, stavke in ponuda %}
         <section class="gost-deo" id="kategorija-{{ kategorija.sifra_kategorije }}">
-            <div class="kategorija-naslov">
-                <span></span>
-                <h2>{{ kategorija.naziv }}</h2>
-                <span></span>
-            </div>
+            <h2 class="naslov-odeljka">{{ kategorija.naziv }}</h2>
             {% for s in stavke %}
             <div class="stavka-kartica" data-sifra="{{ s.sifra_stavke }}" data-naziv="{{ s.naziv }}" data-cena="{{ s.cena }}">
                 {% if s.slika %}
@@ -71,7 +66,6 @@
                 <div class="stavka-senka"></div>
                 <span class="stavka-cena">{% if s.cena %}{{ s.cena|dinari }}{% else %}Besplatno{% endif %}</span>
                 <div class="stavka-sadrzaj">
-                    <span class="stavka-linija"></span>
                     <h3>{{ s.naziv }}</h3>
                     {% if s.opis %}<p>{{ s.opis }}</p>{% endif %}
                     <input type="hidden" name="kolicina_{{ s.sifra_stavke }}" value="{{ podaci.get('kolicina_' ~ s.sifra_stavke, '0') }}">
@@ -106,7 +100,6 @@
             {% if prozor %}<div class="list-greske">{{ greske_prozora(prozor) }}</div>{% endif %}
             <ul class="pregled-porudzbine"></ul>
             <div class="prazna-korpa">
-                <span class="stavka-linija"></span>
                 <p>Korpa je prazna. Izaberite nešto iz ponude.</p>
             </div>
             <div class="list-ukupno"><span>Ukupno</span><strong class="pregled-ukupno"></strong></div>
@@ -167,7 +160,6 @@
         </div>
         {% else %}
         <div class="prazan-ekran">
-            <span class="stavka-linija"></span>
             <p>Danas još nemate porudžbina.</p>
             <button type="button" class="dugme-dodaj" onclick="prikaziEkran('ponuda')">Pogledaj ponudu</button>
         </div>

@@ -1483,31 +1483,14 @@ html:has(body.gost) {
     scroll-margin-top: 16px;
 }
 
-.kategorija-naslov {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 16px;
-}
-
-.kategorija-naslov span {
-    flex: 1;
-    height: 1px;
-    background: linear-gradient(to right, var(--akcenat), transparent);
-}
-
-.kategorija-naslov span:last-child {
-    background: linear-gradient(to left, var(--akcenat), transparent);
-}
-
-.kategorija-naslov h2 {
-    margin: 0;
-    color: var(--akcenat);
+/* naslov dela ponude: mala razmaknuta slova, bez ukrasnih linija */
+.naslov-odeljka {
+    margin: 0 0 14px 2px;
+    color: var(--tekst-slabiji);
     font-size: 11px;
     font-weight: 600;
-    letter-spacing: 0.32em;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
-    white-space: nowrap;
 }
 
 .stavka-kartica {
@@ -1571,20 +1554,6 @@ html:has(body.gost) {
     bottom: 0;
     left: 0;
     padding: 16px 20px 20px;
-}
-
-.stavka-linija {
-    display: block;
-    width: 30px;
-    height: 1px;
-    margin-bottom: 10px;
-    background: var(--akcenat);
-    transition: width 400ms ease;
-}
-
-.stavka-kartica:hover .stavka-linija,
-.stavka-kartica.izabrana .stavka-linija {
-    width: 50px;
 }
 
 .stavka-sadrzaj h3 {
@@ -1918,11 +1887,6 @@ html:has(body.gost) {
 }
 
 .prazan-ekran p {
-    margin: 0;
-}
-
-.prazan-ekran .stavka-linija {
-    width: 50px;
     margin: 0;
 }
 
@@ -2494,10 +2458,6 @@ html:has(body.gost) {
     font-weight: 300;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
-}
-
-.kartica-stavke:hover .stavka-linija {
-    width: 50px;
 }
 
 .kartica-dno {
