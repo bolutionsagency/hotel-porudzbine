@@ -22,7 +22,6 @@
                                              ("iskljucene", "Isključene", broj_svih - broj_aktivnih)] %}
             <a href="{{ url_for('ponuda', kategorija=sifra_kategorije, pretraga=pretraga or None, stanje=vrednost or None) }}"
                {% if stanje == vrednost %}class="aktivna"{% endif %}>
-                <span class="stanje-tacka stanje-{{ vrednost or 'sve' }}"></span>
                 <span class="kategorija-naziv">{{ naziv }}</span>
                 <span class="kategorija-broj">{{ broj }}</span>
             </a>

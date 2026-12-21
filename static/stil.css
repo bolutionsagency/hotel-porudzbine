@@ -53,6 +53,7 @@
     --greska-svetla: #fdeceb;
 
     --pismo: "Poppins", "Segoe UI", system-ui, sans-serif;
+    --pismo-naslova: Georgia, "Times New Roman", serif;
     --zaobljenje-okvir: 12px;
     --zaobljenje-kontrola: 8px;
 }
@@ -127,23 +128,16 @@ svg {
 
 .logo {
     display: flex;
-    align-items: center;
-    gap: 10px;
+    align-items: flex-start;
     padding: 0 8px 24px;
     color: inherit;
-    font-weight: 600;
+    font-weight: 400;
     text-decoration: none;
-}
-
-.logo-znak {
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    border-radius: var(--zaobljenje-kontrola);
-    background: var(--brend);
-    color: var(--akcenat);
-    font-weight: 700;
+    flex-direction: column;
+    gap: 0;
+    font-family: var(--pismo-naslova);
+    font-size: 20px;
+    line-height: 1.2;
 }
 
 .meni nav {
@@ -246,7 +240,7 @@ svg {
     border-radius: 16px;
     background: var(--brend);
     color: #fff;
-    box-shadow: 0 10px 28px -8px rgba(27, 94, 102, 0.6), 0 2px 6px rgba(14, 27, 29, 0.15);
+    box-shadow: 0 6px 16px -6px rgba(14, 27, 29, 0.45);
     transition: background-color 150ms, transform 150ms;
 }
 
@@ -453,27 +447,12 @@ button.sporedno:hover {
 }
 
 .oznaka {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 2px 10px;
-    border-radius: 999px;
-    background: var(--brend-svetla);
     color: var(--brend);
     font-size: 12px;
     font-weight: 500;
 }
 
-.oznaka::before {
-    content: "";
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: currentColor;
-}
-
 .oznaka.ugasena {
-    background: var(--osnova);
     color: var(--tekst-slabiji);
 }
 
@@ -766,13 +745,8 @@ main.prijava {
 }
 
 .kockica-ikona {
+    color: var(--tekst-slabiji);
     display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: var(--zaobljenje-okvir);
-    background: var(--brend-svetla);
-    color: var(--brend);
 }
 
 .prazno {
@@ -832,11 +806,9 @@ main.prijava {
 .izbor-ikone legend {
     padding: 0;
     margin-bottom: 8px;
-    color: var(--tekst-slabiji);
-    font-size: 11px;
     font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: 12px;
+    color: var(--tekst-slabiji);
 }
 
 .izbor-ikone label {
@@ -1060,16 +1032,11 @@ main.prijava {
     color: var(--tekst-slabiji);
     font-size: 12px;
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
 }
 
 .red-grupe span {
     margin-left: 6px;
-    padding: 1px 8px;
-    border-radius: 999px;
-    background: var(--linija);
-    color: var(--tekst);
+    color: var(--tekst-slabiji);
 }
 
 .soba-celija {
@@ -1211,10 +1178,8 @@ main.prijava {
 .prozor-telo h3 {
     margin: 6px 0 0;
     color: var(--tekst-slabiji);
-    font-size: 11px;
     font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: 13px;
 }
 
 .qr-link {
@@ -1305,13 +1270,6 @@ body:has(.gost-traka.vidljiva) .gost-okvir {
     padding: 20px 0 16px;
 }
 
-.gost-zaglavlje .logo-znak {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
-    font-size: 18px;
-}
-
 .gost-zaglavlje > div span {
     color: var(--tekst-slabiji);
     font-size: 12px;
@@ -1331,7 +1289,7 @@ body:has(.gost-traka.vidljiva) .gost-okvir {
     margin: 0 -16px 20px;
     padding: 20px 20px 24px;
     overflow: hidden;
-    background: linear-gradient(160deg, var(--brend) 0%, var(--meni) 75%) center / cover;
+    background: var(--meni) center / cover;
     color: #fff;
 }
 
@@ -1353,28 +1311,23 @@ body:has(.gost-traka.vidljiva) .gost-okvir {
 }
 
 .naslovna-hotel {
-    color: var(--akcenat);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.32em;
-    text-transform: uppercase;
+    font-family: var(--pismo-naslova);
+    font-size: 17px;
+    color: #fff;
 }
 
 .naslovna-soba {
-    padding: 6px 12px;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    border-radius: 999px;
-    background: rgba(14, 27, 29, 0.35);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 500;
-    backdrop-filter: blur(6px);
+    color: rgba(255, 255, 255, 0.8);
 }
 
 .naslovna h1 {
     margin: 0 0 6px;
     font-size: 28px;
-    font-weight: 500;
+    font-weight: 400;
     line-height: 1.15;
+    font-family: var(--pismo-naslova);
 }
 
 .naslovna p {
@@ -1399,10 +1352,8 @@ body:has(.gost-traka.vidljiva) .gost-okvir {
     border-radius: 10px;
     background: transparent;
     color: var(--akcenat);
-    font-size: 11px;
     font-weight: 500;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
+    font-size: 14px;
 }
 
 .izbor-dela-dugme:hover {
@@ -1486,11 +1437,10 @@ html:has(body.gost) {
 /* naslov dela ponude: mala razmaknuta slova, bez ukrasnih linija */
 .naslov-odeljka {
     margin: 0 0 14px 2px;
-    color: var(--tekst-slabiji);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
+    font-family: var(--pismo-naslova);
+    font-size: 21px;
+    font-weight: 400;
+    color: var(--tekst);
 }
 
 .stavka-kartica {
@@ -1527,7 +1477,7 @@ html:has(body.gost) {
     align-items: flex-start;
     justify-content: flex-end;
     padding: 64px 24px 0;
-    background: linear-gradient(135deg, var(--meni) 0%, var(--brend) 100%);
+    background: #132629;
     color: rgba(255, 255, 255, 0.08);
 }
 
@@ -1560,9 +1510,10 @@ html:has(body.gost) {
     margin: 0 0 6px;
     color: #fff;
     font-size: 18px;
-    font-weight: 500;
+    font-weight: 400;
     line-height: 1.3;
     text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    font-family: var(--pismo-naslova);
 }
 
 .stavka-sadrzaj p {
@@ -1580,10 +1531,8 @@ html:has(body.gost) {
     border-radius: 8px;
     background: transparent;
     color: var(--akcenat);
-    font-size: 10px;
     font-weight: 500;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
+    font-size: 13px;
 }
 
 .dugme-dodaj:hover {
@@ -1615,10 +1564,8 @@ html:has(body.gost) {
     display: block;
     padding: 0 14px;
     color: var(--akcenat);
-    font-size: 10px;
     font-weight: 500;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
+    font-size: 12px;
 }
 
 .stavka-kartica.izabrana .dugme-dodaj {
@@ -1770,7 +1717,7 @@ html:has(body.gost) {
     min-width: 18px;
     height: 18px;
     padding: 0 5px;
-    border-radius: 999px;
+    border-radius: 6px;
     background: var(--akcenat);
     color: #fff;
     font-size: 10px;
@@ -1790,7 +1737,7 @@ html:has(body.gost) {
     margin-bottom: 14px;
     padding: 20px;
     border-radius: 16px;
-    background: linear-gradient(160deg, #15292c 0%, var(--meni) 100%);
+    background: var(--meni);
     color: #fff;
 }
 
@@ -1809,40 +1756,10 @@ html:has(body.gost) {
 }
 
 .gp-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 5px 11px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 999px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 500;
     letter-spacing: 0.06em;
-}
-
-.gp-status i {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--akcenat);
-}
-
-.gp-status-1 .gp-status i {
-    animation: puls 1.6s infinite;
-}
-
-.gp-status-3 .gp-status i {
-    background: #e5534b;
-}
-
-.gp-status-4 .gp-status i {
-    background: #46b37a;
-}
-
-@keyframes puls {
-    50% {
-        opacity: 0.3;
-    }
+    color: var(--akcenat);
 }
 
 .gp-rok {
@@ -1860,8 +1777,8 @@ html:has(body.gost) {
 .gp-rok strong {
     color: var(--akcenat);
     font-size: 30px;
-    font-weight: 300;
-    letter-spacing: 0.02em;
+    font-weight: 400;
+    font-family: var(--pismo-naslova);
 }
 
 .gp-poruka {
@@ -1894,9 +1811,7 @@ html:has(body.gost) {
     gap: 6px;
     margin: 8px 0 18px;
     color: rgba(255, 255, 255, 0.45);
-    font-size: 10px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: 11px;
 }
 
 .gp-koraci span:nth-child(2) {
@@ -1948,9 +1863,7 @@ html:has(body.gost) {
 
 .gp-ukupno span {
     color: rgba(255, 255, 255, 0.5);
-    font-size: 11px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    font-size: 13px;
 }
 
 .gp-ukupno strong {
@@ -1972,10 +1885,8 @@ html:has(body.gost) {
     border-radius: 10px;
     background: transparent;
     color: var(--akcenat);
-    font-size: 11px;
     font-weight: 500;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
+    font-size: 13px;
 }
 
 .gp-dugme:hover {
@@ -2014,14 +1925,8 @@ html:has(body.gost) {
 }
 
 .info-ikona {
+    color: var(--tekst-slabiji);
     display: grid;
-    flex-shrink: 0;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-    background: rgba(184, 145, 74, 0.12);
-    color: var(--akcenat);
 }
 
 .info-kartica {
@@ -2041,7 +1946,7 @@ html:has(body.gost) {
 }
 
 .wifi-kartica {
-    background: linear-gradient(160deg, var(--brend) 0%, var(--meni) 80%);
+    background: var(--meni);
     color: #fff;
 }
 
@@ -2052,7 +1957,7 @@ html:has(body.gost) {
 
 .wifi-kartica .info-ikona {
     align-self: flex-start;
-    background: rgba(184, 145, 74, 0.18);
+    color: var(--akcenat);
 }
 
 .wifi-kartica strong {
@@ -2082,7 +1987,7 @@ html:has(body.gost) {
 
 .info-red {
     display: grid;
-    grid-template-columns: 40px 1fr;
+    grid-template-columns: 24px 1fr;
     grid-template-rows: auto auto;
     column-gap: 14px;
     align-items: center;
@@ -2266,6 +2171,8 @@ html:has(body.gost) {
 .potvrda-telo h2 {
     margin: 8px 0 0;
     font-size: 20px;
+    font-family: var(--pismo-naslova);
+    font-weight: 400;
 }
 
 .potvrda-telo p {
@@ -2338,29 +2245,6 @@ html:has(body.gost) {
     align-items: start;
 }
 
-.stanje-tacka {
-    width: 16px;
-    height: 16px;
-    display: grid;
-    place-items: center;
-}
-
-.stanje-tacka::before {
-    content: "";
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--tekst-slabiji);
-}
-
-.stanje-aktivne::before {
-    background: var(--uspeh);
-}
-
-.stanje-iskljucene::before {
-    background: #c9d3d5;
-}
-
 .panel-kategorija {
     position: sticky;
     top: 24px;
@@ -2373,10 +2257,8 @@ html:has(body.gost) {
     margin: 10px 0 -4px;
     padding: 0 12px;
     color: var(--tekst-slabiji);
-    font-size: 11px;
     font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: 12px;
 }
 
 .panel-kategorija nav {
@@ -2525,7 +2407,7 @@ html:has(body.gost) {
     align-items: flex-start;
     justify-content: flex-end;
     padding: 56px 20px 0;
-    background: linear-gradient(135deg, var(--meni) 0%, var(--brend) 100%);
+    background: #132629;
     color: rgba(255, 255, 255, 0.08);
 }
 
@@ -2533,11 +2415,9 @@ html:has(body.gost) {
     position: absolute;
     top: 16px;
     left: 18px;
-    color: var(--akcenat);
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.24em;
-    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 12px;
+    font-weight: 500;
 }
 
 .kartica-cena {
@@ -2611,7 +2491,7 @@ html:has(body.gost) {
     min-width: 20px;
     height: 20px;
     margin-left: auto;
-    border-radius: 999px;
+    border-radius: 6px;
     background: var(--akcenat);
     color: #fff;
     font-size: 11px;
@@ -2732,18 +2612,14 @@ html:has(body.gost) {
 }
 
 .kartice-prikaza span {
-    min-width: 22px;
-    padding: 0 7px;
-    border-radius: 999px;
-    background: var(--linija);
-    color: var(--tekst);
+    color: var(--tekst-slabiji);
     font-size: 12px;
     text-align: center;
+    font-weight: 500;
 }
 
 .kartice-prikaza a.aktivna span {
-    background: var(--brend);
-    color: #fff;
+    color: var(--brend);
 }
 
 .mreza-porudzbina {
@@ -3535,16 +3411,14 @@ dialog.prozor.list-porudzbine[open] {
 .list-zaglavlje h2 {
     margin: 0;
     font-size: 21px;
-    font-weight: 300;
-    letter-spacing: 0.04em;
+    font-weight: 400;
+    font-family: var(--pismo-naslova);
 }
 
 .list-zaglavlje .podnaslov-porudzbine {
     margin: 6px 0 0;
     color: rgba(255, 255, 255, 0.6);
-    font-size: 11px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
+    font-size: 13px;
 }
 
 .list-zatvori {
@@ -3651,10 +3525,8 @@ dialog.prozor.list-porudzbine[open] {
     border: none;
     background: none;
     color: var(--tekst-slabiji);
-    font-size: 10px;
     font-weight: 500;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-size: 12px;
 }
 
 .list-porudzbine .ukloni:hover {
@@ -3691,10 +3563,8 @@ dialog.prozor.list-porudzbine[open] {
 }
 
 .list-ukupno span {
-    font-size: 13px;
     font-weight: 500;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    font-size: 15px;
 }
 
 .list-ukupno strong {
@@ -3712,11 +3582,9 @@ dialog.prozor.list-porudzbine[open] {
 
 .list-forma h3 {
     margin: 0 0 4px;
-    color: var(--akcenat);
-    font-size: 10px;
     font-weight: 600;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
+    font-size: 15px;
+    color: var(--tekst);
 }
 
 .list-forma .dugme-poruci {
@@ -3726,9 +3594,7 @@ dialog.prozor.list-porudzbine[open] {
     border-radius: 12px;
     background: var(--brend);
     color: #fff;
-    font-size: 12px;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
+    font-size: 15px;
 }
 
 .list-forma .dugme-poruci:hover {
@@ -3777,9 +3643,7 @@ dialog.prozor.list-porudzbine[open] {
     width: 100%;
     border-color: var(--akcenat);
     background: var(--akcenat);
-    font-size: 11px;
-    letter-spacing: 0.24em;
-    text-transform: uppercase;
+    font-size: 14px;
 }
 
 .dugme-zlatno:hover {
@@ -3797,4 +3661,22 @@ dialog.prozor.list-porudzbine[open] {
 .dugme-tiho:hover {
     border-color: transparent;
     background: var(--osnova);
+}
+
+.gp-status-3 .gp-status {
+    color: #f08a83;
+}
+
+.gp-status-4 .gp-status {
+    color: #6fcf97;
+}
+
+.logo small {
+    color: var(--meni-tekst-slabiji);
+    font-family: var(--pismo);
+    font-size: 12px;
+}
+
+.logo-svetli small {
+    color: var(--tekst-slabiji);
 }

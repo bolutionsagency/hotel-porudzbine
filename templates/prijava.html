@@ -9,7 +9,7 @@
         <p>Dobro došli nazad</p>
     </aside>
     <div class="prijava-panel">
-        <span class="logo logo-svetli"><span class="logo-znak">P</span>Porudžbine gostiju</span>
+        <span class="logo logo-svetli">{{ hotel.naziv }}<small>Porudžbine gostiju</small></span>
         <div class="prijava-forma">
             <h1 class="uspon">Prijava</h1>
             {% for vrsta, poruka in get_flashed_messages(with_categories=true) %}

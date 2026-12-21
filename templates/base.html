@@ -15,7 +15,7 @@
     {% block telo %}
     <div class="okvir">
         <aside class="meni">
-            <a class="logo" href="{{ url_for('pocetna') }}"><span class="logo-znak">P</span>Porudžbine gostiju</a>
+            <a class="logo" href="{{ url_for('pocetna') }}">{{ hotel.naziv }}<small>Porudžbine gostiju</small></a>
             <nav>
                 <a href="{{ url_for('porudzbine') }}"
                    {% if request.endpoint == "porudzbine" %}class="aktivan"{% endif %}>

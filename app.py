@@ -34,6 +34,8 @@ HOTEL = {
     "dorucak": "07:00 do 10:30, restoran u prizemlju",
 }
 
+app.jinja_env.globals["hotel"] = HOTEL
+
 FOLDER_SLIKE = os.path.join(FOLDER_APLIKACIJE, "static", "slike")
 NAJVECA_SLIKA = 3 * 1024 * 1024
 # zahtev veći od ovoga Flask odbija pre nego što stigne do rute
@@ -155,7 +157,7 @@ def prikazi_ponudu(soba, token, prozor=None):
     if os.path.exists(os.path.join(FOLDER_SLIKE, "naslovna.jpg")):
         naslovna = url_for("static", filename="slike/naslovna.jpg")
     return render_template("gost.html", soba=soba, token=token, ponuda=ponuda, porudzbine=porudzbine,
-                           aktivnih=aktivnih, prozor=prozor, hotel=HOTEL, naslovna=naslovna)
+                           aktivnih=aktivnih, prozor=prozor, naslovna=naslovna)
 
 
 @app.route("/soba/<token>")
