@@ -380,19 +380,24 @@ function pripremiPorudzbinu(forma) {
 
     function napraviRed(kartica, kolicina) {
         const cena = parseFloat(kartica.dataset.cena);
+        const slika = kartica.querySelector("img.stavka-pozadina");
         const red = document.createElement("li");
-        red.innerHTML = '<div class="red-info"><strong></strong><span></span></div>' +
-            '<div class="red-kontrole"><b></b><div class="koracnik vidljiv"><button type="button">−</button>' +
-            '<span class="koracnik-broj"></span><button type="button">+</button></div>' +
-            '<button type="button" class="ukloni">Ukloni</button></div>';
+        red.innerHTML = '<span class="red-slika"></span><div class="red-info"><strong></strong><span></span></div>' +
+            '<b></b><div class="koracnik vidljiv"><button type="button"></button>' +
+            '<span class="koracnik-broj"></span><button type="button">+</button></div>';
+        if (slika) {
+            red.querySelector(".red-slika").style.backgroundImage = "url('" + slika.src + "')";
+        }
         red.querySelector("strong").textContent = kartica.dataset.naziv;
-        red.querySelector(".red-info span").textContent = uDinarima(cena) + " × " + kolicina;
-        red.querySelector("b").textContent = uDinarima(cena * kolicina);
+        red.querySelector(".red-info span").textContent = cena ? uDinarima(cena) : "Besplatno";
+        red.querySelector("b").textContent = cena ? uDinarima(cena * kolicina) : "";
         red.querySelector(".koracnik-broj").textContent = kolicina;
         const dugmad = red.querySelectorAll("button");
+        // na količini 1 levo dugme uklanja stavku iz korpe
+        dugmad[0].textContent = kolicina === 1 ? "×" : "−";
+        dugmad[0].setAttribute("aria-label", kolicina === 1 ? "Ukloni" : "Manje");
         dugmad[0].addEventListener("click", function () { postavi(kartica, kolicina - 1); });
         dugmad[1].addEventListener("click", function () { postavi(kartica, kolicina + 1); });
-        dugmad[2].addEventListener("click", function () { postavi(kartica, 0); });
         return red;
     }
 
@@ -421,6 +426,8 @@ function pripremiPorudzbinu(forma) {
         forma.querySelector(".podnaslov-porudzbine").textContent = forma.dataset.soba + " · " + tekstBroja;
         forma.querySelector(".prazna-korpa").hidden = broj > 0;
         forma.querySelector(".dugme-poruci").disabled = broj === 0;
+        forma.querySelector(".korpa-jos").hidden = broj === 0;
+        forma.querySelector(".korpa-podaci").hidden = broj === 0;
     }
 
     forma.addEventListener("osvezi-korpu", osvezi);

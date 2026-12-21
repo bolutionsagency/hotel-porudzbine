@@ -92,35 +92,47 @@
         </div>
 
         <dialog id="prozor-porudzbina" class="prozor list-porudzbine" {% if prozor %}data-otvori{% endif %}>
-            <div class="list-zaglavlje">
-                <button type="button" class="list-zatvori" aria-label="Zatvori" onclick="this.closest('dialog').close()">{{ ikona("zatvori", 20) }}</button>
-                <h2>Vaša porudžbina</h2>
-                <p class="podnaslov-porudzbine"></p>
+            <div class="korpa-zaglavlje">
+                <div>
+                    <h2>Vaša porudžbina</h2>
+                    <p class="podnaslov-porudzbine"></p>
+                </div>
+                <button type="button" class="ikona-dugme" aria-label="Zatvori" onclick="this.closest('dialog').close()">{{ ikona("zatvori", 20) }}</button>
             </div>
             {% if prozor %}<div class="list-greske">{{ greske_prozora(prozor) }}</div>{% endif %}
             <ul class="pregled-porudzbine"></ul>
             <div class="prazna-korpa">
-                <p>Korpa je prazna. Izaberite nešto iz ponude.</p>
+                <p>Korpa je prazna.</p>
+                <button type="button" class="dugme-tiho" onclick="this.closest('dialog').close()">Pogledaj ponudu</button>
             </div>
-            <div class="list-ukupno"><span>Ukupno</span><strong class="pregled-ukupno"></strong></div>
-            <div class="list-forma">
-                <h3>Podaci za dostavu</h3>
+            <button type="button" class="korpa-jos" onclick="this.closest('dialog').close()">{{ ikona("plus", 16) }} Dodaj još nešto</button>
+
+            <div class="korpa-podaci">
                 <div class="polje">
                     <textarea id="napomena" name="napomena" maxlength="300" rows="2" placeholder=" ">{{ podaci.napomena or '' }}</textarea>
-                    <label for="napomena">Napomena, na primer bez luka</label>
+                    <label for="napomena">Napomena za kuhinju ili recepciju</label>
                 </div>
-                <div class="polje">
-                    <input id="telefon" name="telefon" type="tel" maxlength="30" placeholder=" " value="{{ podaci.telefon or '' }}">
-                    <label for="telefon">Telefon, nije obavezno</label>
-                </div>
-                <div class="polje">
-                    <input id="email" name="email" type="email" maxlength="100" placeholder=" " value="{{ podaci.email or '' }}">
-                    <label for="email">Email, nije obavezno</label>
-                </div>
-                <button type="submit" class="dugme-poruci">Poruči · <span class="pregled-ukupno"></span></button>
+                <details {% if podaci.telefon or podaci.email %}open{% endif %}>
+                    <summary>Kontakt za dostavu <span>nije obavezno</span></summary>
+                    <div class="red-polja">
+                        <div class="polje">
+                            <input id="telefon" name="telefon" type="tel" maxlength="30" placeholder=" " value="{{ podaci.telefon or '' }}">
+                            <label for="telefon">Telefon</label>
+                        </div>
+                        <div class="polje">
+                            <input id="email" name="email" type="email" maxlength="100" placeholder=" " value="{{ podaci.email or '' }}">
+                            <label for="email">Email</label>
+                        </div>
+                    </div>
+                </details>
             </div>
-            <div class="list-nastavak">
-                <button type="button" class="dugme-dodaj" onclick="this.closest('dialog').close()">Dodaj još</button>
+
+            <div class="korpa-dno">
+                <div>
+                    <span>Ukupno</span>
+                    <strong class="pregled-ukupno"></strong>
+                </div>
+                <button type="submit" class="dugme-poruci">Poruči</button>
             </div>
         </dialog>
     </form>
