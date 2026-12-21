@@ -335,6 +335,20 @@ function otvoriIzborDela(dugme) {
     dugme.setAttribute("aria-expanded", !otvoren);
 }
 
+// stavke ranije porudžbine idu u korpu; stavke koje više nisu u ponudi se preskaču
+function poruciPonovo(dugme) {
+    const forma = document.getElementById("forma-porudzbina");
+    JSON.parse(dugme.dataset.stavke).forEach(function (par) {
+        const polje = forma.elements["kolicina_" + par[0]];
+        if (polje) {
+            polje.value = par[1];
+        }
+    });
+    forma.dispatchEvent(new Event("osvezi-korpu"));
+    prikaziEkran("ponuda");
+    document.getElementById("prozor-porudzbina").showModal();
+}
+
 function idiNaDeo(id) {
     document.querySelector(".izbor-dela-dugme").setAttribute("aria-expanded", "false");
     document.getElementById(id).scrollIntoView({ behavior: "smooth" });
@@ -408,6 +422,8 @@ function pripremiPorudzbinu(forma) {
         forma.querySelector(".prazna-korpa").hidden = broj > 0;
         forma.querySelector(".dugme-poruci").disabled = broj === 0;
     }
+
+    forma.addEventListener("osvezi-korpu", osvezi);
 
     kartice.forEach(function (kartica) {
         const polje = kolicinaPolje(kartica);

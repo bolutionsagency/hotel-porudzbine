@@ -6,7 +6,7 @@ Većina provera postoji i kao automatski test u folderu `tests/`; kolona Test na
 oznakom "ručno" rađene su u aplikaciji na http://localhost:5000.
 
 Testovi se pokreću iz foldera projekta komandom `pytest`. Rade nad privremenom bazom, pa ne menjaju
-`instance/hotel.db`. Poslednje pokretanje 21.12.2026: 36 testova, svi prolaze.
+`instance/hotel.db`. Poslednje pokretanje 21.12.2026: 38 testova, svi prolaze.
 
 ## Gost i porudžbina (procesi 2.1 i 2.2)
 
@@ -21,6 +21,8 @@ Testovi se pokreću iz foldera projekta komandom `pytest`. Rade nad privremenom 
 | G7 | Status i cena nove porudžbine (PR4) | Poručiti 2 espresa, pa promeniti cenu espresa na 300 | Status Na čekanju, ukupno ostaje 440 din | Na čekanju, 440 din i posle promene cene | prolazi | `test_nova_porudzbina_je_na_cekanju_i_pamti_cenu` |
 | G8 | Neispravan email | Porudžbina sa emailom "nije-email" | Odbija se, upisano ostaje u prozoru | "Email adresa nije ispravna.", prozor ostaje otvoren | prolazi | ručno |
 | G9 | Gost vidi odluku | Recepcija odbije porudžbinu sobe 102 uz razlog | Gost u Moje porudžbine vidi razlog | Razlog se vidi uz status Odbijena | prolazi | ručno |
+| G10 | Otkazivanje (PR13) | Gost iz sobe 101 poruči espreso pa ga otkaže; zatim pokuša da otkaže prihvaćenu porudžbinu | Porudžbina na čekanju se briše, prihvaćena ostaje | Na čekanju obrisana; prihvaćena i dalje postoji | prolazi | `test_gost_otkazuje_samo_porudzbinu_na_cekanju` |
+| G11 | Otkazivanje tuđe porudžbine | Linkom druge sobe otkazati porudžbinu na čekanju | Odbija se | Kod 404, porudžbina ostaje | prolazi | `test_gost_ne_otkazuje_porudzbinu_druge_sobe` |
 
 ## Recepcija (proces 2.3)
 

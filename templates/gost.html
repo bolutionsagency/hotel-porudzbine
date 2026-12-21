@@ -133,31 +133,49 @@
         {% for p in porudzbine %}
         {% set oznaka, poruka = statusi_gostu[p.sifra_statusa] %}
         {% set korak = {1: 1, 2: 2, 4: 3}.get(p.sifra_statusa, 0) %}
-        <div class="moja-porudzbina">
-            <div class="moja-porudzbina-vrh">
-                <span class="moja-oznaka{% if p.sifra_statusa == 3 %} odbijena{% endif %}">{{ oznaka }}</span>
-                <span>{{ p.datum_vreme.strftime("%H:%M") }}</span>
+        {% set parovi = [] %}
+        {% for red in p.sadrzaj %}{% set _ = parovi.append([red.sifra_stavke, red.kolicina]) %}{% endfor %}
+        <article class="gost-porudzbina gp-status-{{ p.sifra_statusa }}">
+            <div class="gp-vrh">
+                <span class="gp-oznaka">Poručeno u {{ p.datum_vreme.strftime("%H:%M") }}</span>
+                <span class="gp-status"><i></i>{{ oznaka }}</span>
             </div>
-            {% if korak %}
-            <ol class="tok-porudzbine">
-                {% for naziv in ["Primljena", "U pripremi", "Isporučena"] %}
-                <li {% if loop.index <= korak %}class="prosao"{% endif %}><span></span>{{ naziv }}</li>
-                {% endfor %}
-            </ol>
-            {% endif %}
-            <p class="moja-poruka">{{ poruka }}</p>
+
             {% if p.sifra_statusa == 2 %}
-            <p class="gost-napomena">{{ ikona("sat", 15) }} Spremno oko {{ p.ocekivano_vreme().strftime("%H:%M") }}</p>
-            {% elif p.sifra_statusa == 3 and p.odluka.razlog_odbijanja %}
-            <p class="gost-napomena odbijena">{{ p.odluka.razlog_odbijanja }}</p>
+            <div class="gp-rok">
+                <span>Spremno oko</span>
+                <strong>{{ p.ocekivano_vreme().strftime("%H:%M") }}</strong>
+            </div>
             {% endif %}
-            <ul>
+            <p class="gp-poruka">{{ poruka }}</p>
+
+            {% if korak %}
+            <div class="gp-napredak" aria-hidden="true">
+                {% for i in range(1, 4) %}<span {% if i <= korak %}class="pun"{% endif %}></span>{% endfor %}
+            </div>
+            <div class="gp-koraci">
+                <span>Primljena</span><span>U pripremi</span><span>Isporučena</span>
+            </div>
+            {% elif p.odluka and p.odluka.razlog_odbijanja %}
+            <p class="gp-razlog">{{ p.odluka.razlog_odbijanja }}</p>
+            {% endif %}
+
+            <ul class="gp-stavke">
                 {% for red in p.sadrzaj %}
-                <li><span>{{ red.kolicina }}× {{ red.stavka.naziv }}</span><span>{{ (red.kolicina * red.cena)|dinari }}</span></li>
+                <li><span>{{ red.stavka.naziv }} <small>× {{ red.kolicina }}</small></span><span>{{ (red.kolicina * red.cena)|dinari }}</span></li>
                 {% endfor %}
             </ul>
-            <div class="zbir"><span>Ukupno</span><strong>{{ p.ukupno()|dinari }}</strong></div>
-        </div>
+            <div class="gp-ukupno"><span>Ukupno</span><strong>{{ p.ukupno()|dinari }}</strong></div>
+
+            <div class="gp-akcije">
+                {% if p.sifra_statusa == 1 %}
+                <button type="button" class="gp-dugme gp-otkazi" onclick="otvoriProzor(this)" data-prozor="prozor-otkazi"
+                        data-naslov="Otkazati porudžbinu?"
+                        data-akcija="{{ url_for('otkazi_porudzbinu', token=token, sifra=p.sifra_porudzbine) }}">Otkaži</button>
+                {% endif %}
+                <button type="button" class="gp-dugme" data-stavke='{{ parovi|tojson }}' onclick="poruciPonovo(this)">Poruči ponovo</button>
+            </div>
+        </article>
         {% else %}
         <div class="prazan-ekran">
             <p>Danas još nemate porudžbina.</p>
@@ -230,6 +248,18 @@
         {{ ikona("info", 22) }}<span>Info</span>
     </button>
 </nav>
+
+<dialog id="prozor-otkazi" class="prozor">
+    {{ zaglavlje_prozora("Otkazati porudžbinu?") }}
+    <form method="post" class="forma-prozor">
+        <p class="napomena-forme">Porudžbina se otkazuje i recepcija je više neće videti. Otkazati se može dok je recepcija
+            ne prihvati.</p>
+        <div class="dugmad">
+            <button type="button" class="sporedno" onclick="this.closest('dialog').close()">Ne</button>
+            <button type="submit" class="dugme-odbij">Da, otkaži</button>
+        </div>
+    </form>
+</dialog>
 
 {% if get_flashed_messages(category_filter=["potvrda"]) %}
 <dialog class="prozor potvrda" data-otvori>

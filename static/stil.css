@@ -1785,95 +1785,213 @@ html:has(body.gost) {
     font-size: 24px;
 }
 
-#ekran-porudzbine .moja-porudzbina {
+/* gostove porudžbine: tamne kartice kao u originalu */
+.gost-porudzbina {
     margin-bottom: 14px;
-    padding: 18px 18px 16px;
-    border: 1px solid var(--linija);
-    border-radius: 14px;
-    background: var(--povrsina);
+    padding: 20px;
+    border-radius: 16px;
+    background: linear-gradient(160deg, #15292c 0%, var(--meni) 100%);
+    color: #fff;
 }
 
-#ekran-porudzbine .moja-porudzbina:last-child {
-    border-bottom: 1px solid var(--linija);
+.gp-vrh {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
 }
 
-.moja-oznaka {
-    color: var(--akcenat);
+.gp-oznaka {
+    color: rgba(255, 255, 255, 0.5);
     font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.24em;
+    letter-spacing: 0.08em;
+}
+
+.gp-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+}
+
+.gp-status i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--akcenat);
+}
+
+.gp-status-1 .gp-status i {
+    animation: puls 1.6s infinite;
+}
+
+.gp-status-3 .gp-status i {
+    background: #e5534b;
+}
+
+.gp-status-4 .gp-status i {
+    background: #46b37a;
+}
+
+@keyframes puls {
+    50% {
+        opacity: 0.3;
+    }
+}
+
+.gp-rok {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 4px;
+}
+
+.gp-rok span {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 13px;
+}
+
+.gp-rok strong {
+    color: var(--akcenat);
+    font-size: 30px;
+    font-weight: 300;
+    letter-spacing: 0.02em;
+}
+
+.gp-poruka {
+    margin: 0 0 16px;
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 13px;
+    font-weight: 300;
+    line-height: 1.6;
+}
+
+.gp-napredak {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+
+.gp-napredak span {
+    height: 3px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.gp-napredak span.pun {
+    background: var(--akcenat);
+}
+
+.gp-koraci {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin: 8px 0 18px;
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 10px;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
 }
 
-.moja-oznaka.odbijena {
-    color: var(--greska);
-}
-
-.tok-porudzbine {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    margin: 16px 0 12px;
-    padding: 0;
-    list-style: none;
-}
-
-.tok-porudzbine li {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    color: var(--tekst-slabiji);
-    font-size: 11px;
+.gp-koraci span:nth-child(2) {
     text-align: center;
 }
 
-/* linija između koraka */
-.tok-porudzbine li::before {
-    content: "";
-    position: absolute;
-    top: 5px;
-    right: 50%;
-    left: -50%;
-    height: 2px;
-    background: var(--linija);
+.gp-koraci span:last-child {
+    text-align: right;
 }
 
-.tok-porudzbine li:first-child::before {
-    display: none;
+.gp-razlog {
+    margin: -6px 0 18px;
+    padding: 10px 12px;
+    border-left: 2px solid #e5534b;
+    background: rgba(229, 83, 75, 0.1);
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 13px;
 }
 
-.tok-porudzbine li span {
-    position: relative;
-    width: 12px;
-    height: 12px;
-    border: 2px solid var(--linija);
-    border-radius: 50%;
-    background: var(--povrsina);
+.gp-stavke {
+    margin: 0;
+    padding: 14px 0 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    list-style: none;
 }
 
-.tok-porudzbine li.prosao {
-    color: var(--tekst);
+.gp-stavke li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 0;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 13px;
+}
+
+.gp-stavke small {
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 12px;
+}
+
+.gp-ukupno {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.gp-ukupno span {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.gp-ukupno strong {
+    color: var(--akcenat);
+    font-size: 20px;
+    font-weight: 400;
+}
+
+.gp-akcije {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.gp-dugme {
+    flex: 1;
+    height: 42px;
+    border: 1px solid var(--akcenat);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--akcenat);
+    font-size: 11px;
     font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
 }
 
-.tok-porudzbine li.prosao::before {
-    background: var(--akcenat);
-}
-
-.tok-porudzbine li.prosao span {
+.gp-dugme:hover {
     border-color: var(--akcenat);
     background: var(--akcenat);
+    color: #fff;
 }
 
-.moja-poruka {
-    color: var(--tekst-slabiji);
+.gp-otkazi {
+    border-color: rgba(255, 255, 255, 0.2);
+    color: rgba(255, 255, 255, 0.75);
 }
 
-.gost-napomena {
-    display: flex;
-    align-items: center;
-    gap: 6px;
+.gp-otkazi:hover {
+    border-color: #e5534b;
+    background: #e5534b;
 }
 
 .prazan-ekran {

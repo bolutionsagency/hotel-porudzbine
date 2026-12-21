@@ -4,7 +4,7 @@ from functools import wraps
 
 import qrcode
 import qrcode.image.svg
-from flask import Flask, render_template, request, redirect, url_for, flash, session, jsonify
+from flask import Flask, render_template, request, redirect, url_for, flash, session, jsonify, abort
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 
@@ -217,6 +217,26 @@ def posalji_porudzbinu(token):
     db.session.commit()
     flash("Porudžbina je primljena.", "potvrda")
     return redirect(url_for("gost", token=token))
+
+
+@app.route("/soba/<token>/porudzbine/<int:sifra>/otkazi", methods=["POST"])
+def otkazi_porudzbinu(token, sifra):
+    soba = soba_po_tokenu(token)
+    if soba is None:
+        return render_template("gost_nevazeci.html"), 404
+    porudzbina = db.get_or_404(Porudzbina, sifra)
+    if porudzbina.broj_sobe != soba.broj_sobe:
+        abort(404)
+    # PR13: gost otkazuje samo dok recepcija nije odlučila; takva porudžbina se briše
+    if porudzbina.sifra_statusa != NA_CEKANJU:
+        flash("Porudžbina je već prihvaćena i ne može da se otkaže. Pozovite recepciju.", "greska")
+    else:
+        for red in porudzbina.sadrzaj:
+            db.session.delete(red)
+        db.session.delete(porudzbina)
+        db.session.commit()
+        flash("Porudžbina je otkazana.", "uspeh")
+    return redirect(url_for("gost", token=token, _anchor="porudzbine"))
 
 
 @app.route("/")

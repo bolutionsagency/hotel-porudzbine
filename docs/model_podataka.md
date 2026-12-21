@@ -108,11 +108,13 @@ Zaposleni(<u>sifra_zaposlenog</u>, ime, prezime, korisnicko_ime, lozinka, uloga,
 Strani ključ mora da pokazuje na postojeći zapis. Zato ne mogu da se obrišu kategorija koja ima
 stavke, stavka koja je bila poručena, soba koja ima porudžbine i zaposleni koji je nešto zabeležio.
 
-Pravila PR1 do PR9 su ista kao u opisu problema. Uz ovaj model dodata su još tri:
+Pravila PR1 do PR9 su ista kao u opisu problema. Uz ovaj model dodata su još četiri:
 
 - PR10 Uz odluku i isporuku pamti se koji zaposleni ih je zabeležio i kada.
 - PR11 Soba u svakom trenutku ima tačno jedan aktivan QR kod.
 - PR12 Zaposleni koji je nešto zabeležio ne briše se, nego se deaktivira i više ne može da se prijavi.
+- PR13 Gost može da otkaže porudžbinu samo dok je na čekanju. Takva porudžbina još nema odluku ni
+  isporuku, pa se briše zajedno sa svojim sadržajem.
 
 Da se odluka donosi samo za porudžbinu na čekanju, a isporuka beleži samo za prihvaćenu porudžbinu,
 proverava aplikacija pre upisa u bazu.

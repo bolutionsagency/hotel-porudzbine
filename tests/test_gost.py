@@ -59,3 +59,28 @@ def test_nova_porudzbina_je_na_cekanju_i_pamti_cenu(klijent):
     db.session.get(Stavka, espreso).cena = 300
     db.session.commit()
     assert porudzbina.ukupno() == 440
+
+
+def test_gost_otkazuje_samo_porudzbinu_na_cekanju(klijent):
+    from models import db, Porudzbina, QRKod, Stavka, NA_CEKANJU, PRIHVACENA
+    token = QRKod.query.filter_by(broj_sobe="101", aktivan=True).first().token
+    espreso = Stavka.query.filter_by(naziv="Espreso").first().sifra_stavke
+    klijent.post(f"/soba/{token}/porudzbina", data={f"kolicina_{espreso}": "1"})
+    nova = Porudzbina.query.filter_by(broj_sobe="101", sifra_statusa=NA_CEKANJU).order_by(
+        Porudzbina.sifra_porudzbine.desc()).first().sifra_porudzbine
+    klijent.post(f"/soba/{token}/porudzbine/{nova}/otkazi")
+    assert db.session.get(Porudzbina, nova) is None
+
+    prihvacena = Porudzbina.query.filter_by(sifra_statusa=PRIHVACENA).first()
+    tudj_token = QRKod.query.filter_by(broj_sobe=prihvacena.broj_sobe, aktivan=True).first().token
+    klijent.post(f"/soba/{tudj_token}/porudzbine/{prihvacena.sifra_porudzbine}/otkazi")
+    assert db.session.get(Porudzbina, prihvacena.sifra_porudzbine) is not None
+
+
+def test_gost_ne_otkazuje_porudzbinu_druge_sobe(klijent):
+    from models import db, Porudzbina, QRKod, NA_CEKANJU
+    porudzbina = Porudzbina.query.filter_by(sifra_statusa=NA_CEKANJU).first()
+    drugi = QRKod.query.filter(QRKod.broj_sobe != porudzbina.broj_sobe, QRKod.aktivan == True).first().token
+    odgovor = klijent.post(f"/soba/{drugi}/porudzbine/{porudzbina.sifra_porudzbine}/otkazi")
+    assert odgovor.status_code == 404
+    assert db.session.get(Porudzbina, porudzbina.sifra_porudzbine) is not None
