@@ -154,6 +154,29 @@ function otvoriDetalje(red) {
     prozor.showModal();
 }
 
+// zvono kad stigne nova porudžbina; proverava se na svakoj strani zaposlenog
+let zvono = null;
+
+function proveriNovePorudzbine() {
+    fetch(document.body.dataset.nove)
+        .then(function (odgovor) {
+            return odgovor.json();
+        })
+        .then(function (podaci) {
+            const bilo = parseInt(document.body.dataset.brojNovih, 10) || 0;
+            document.body.dataset.brojNovih = podaci.broj;
+            if (podaci.broj > bilo) {
+                zvono.currentTime = 0;
+                zvono.play().catch(function () {});
+                prikaziObavestenje(podaci.broj - bilo === 1 ? "Stigla je nova porudžbina." : "Stiglo je novih porudžbina: " + (podaci.broj - bilo) + ".", true);
+            }
+            if (podaci.broj !== bilo) {
+                osveziStranu();
+            }
+        })
+        .catch(function () {});
+}
+
 document.addEventListener("submit", function (dogadjaj) {
     const forma = dogadjaj.target;
     if (forma.classList.contains("forma-prekidac")) {
@@ -167,6 +190,10 @@ document.addEventListener("submit", function (dogadjaj) {
 
 document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll(".zona-slike").forEach(pripremiZonuSlike);
+    if (document.body.dataset.nove) {
+        zvono = new Audio("/static/zvono.wav");
+        setInterval(proveriNovePorudzbine, 8000);
+    }
     const tabla = document.querySelector("[data-osvezavanje]");
     if (tabla) {
         // nove porudžbine stižu same, bez treptanja strane; ne osvežava se dok je otvoren neki prozor
@@ -340,11 +367,13 @@ function pripremiPorudzbinu(forma) {
     function napraviRed(kartica, kolicina) {
         const cena = parseFloat(kartica.dataset.cena);
         const red = document.createElement("li");
-        red.innerHTML = '<div><strong></strong><span></span></div>' +
-            '<div class="koracnik vidljiv"><button type="button">−</button><span class="koracnik-broj"></span>' +
-            '<button type="button">+</button></div><button type="button" class="ukloni">Ukloni</button>';
+        red.innerHTML = '<div class="red-info"><strong></strong><span></span></div>' +
+            '<div class="red-kontrole"><b></b><div class="koracnik vidljiv"><button type="button">−</button>' +
+            '<span class="koracnik-broj"></span><button type="button">+</button></div>' +
+            '<button type="button" class="ukloni">Ukloni</button></div>';
         red.querySelector("strong").textContent = kartica.dataset.naziv;
-        red.querySelector("span").textContent = uDinarima(cena) + " × " + kolicina + " = " + uDinarima(cena * kolicina);
+        red.querySelector(".red-info span").textContent = uDinarima(cena) + " × " + kolicina;
+        red.querySelector("b").textContent = uDinarima(cena * kolicina);
         red.querySelector(".koracnik-broj").textContent = kolicina;
         const dugmad = red.querySelectorAll("button");
         dugmad[0].addEventListener("click", function () { postavi(kartica, kolicina - 1); });

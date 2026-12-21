@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='stil.css') }}">
     <script src="{{ url_for('static', filename='skripta.js') }}" defer></script>
 </head>
-<body>
+<body {% if session.sifra_zaposlenog %}data-nove="{{ url_for('koliko_novih') }}" data-broj-novih="{{ broj_novih }}"{% endif %}>
     {% block telo %}
     <div class="okvir">
         <aside class="meni">

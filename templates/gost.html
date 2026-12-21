@@ -97,30 +97,37 @@
             </button>
         </div>
 
-        <dialog id="prozor-porudzbina" class="prozor" {% if prozor %}data-otvori{% endif %}>
-            {{ zaglavlje_prozora("Vaša porudžbina") }}
-            <div class="prozor-telo">
+        <dialog id="prozor-porudzbina" class="prozor list-porudzbine" {% if prozor %}data-otvori{% endif %}>
+            <div class="list-zaglavlje">
+                <button type="button" class="list-zatvori" aria-label="Zatvori" onclick="this.closest('dialog').close()">{{ ikona("zatvori", 20) }}</button>
+                <h2>Vaša porudžbina</h2>
                 <p class="podnaslov-porudzbine"></p>
-                {{ greske_prozora(prozor) }}
-                <ul class="pregled-porudzbine"></ul>
-                <p class="prazna-korpa">Korpa je prazna. Izaberite nešto iz ponude.</p>
-                <div class="zbir"><span>Ukupno</span><strong class="pregled-ukupno"></strong></div>
+            </div>
+            {% if prozor %}<div class="list-greske">{{ greske_prozora(prozor) }}</div>{% endif %}
+            <ul class="pregled-porudzbine"></ul>
+            <div class="prazna-korpa">
+                <span class="stavka-linija"></span>
+                <p>Korpa je prazna. Izaberite nešto iz ponude.</p>
+            </div>
+            <div class="list-ukupno"><span>Ukupno</span><strong class="pregled-ukupno"></strong></div>
+            <div class="list-forma">
+                <h3>Podaci za dostavu</h3>
                 <div class="polje">
                     <textarea id="napomena" name="napomena" maxlength="300" rows="2" placeholder=" ">{{ podaci.napomena or '' }}</textarea>
-                    <label for="napomena">Napomena</label>
+                    <label for="napomena">Napomena, na primer bez luka</label>
                 </div>
-                <div class="red-polja">
-                    <div class="polje">
-                        <input id="telefon" name="telefon" type="tel" maxlength="30" placeholder=" " value="{{ podaci.telefon or '' }}">
-                        <label for="telefon">Telefon</label>
-                    </div>
-                    <div class="polje">
-                        <input id="email" name="email" type="email" maxlength="100" placeholder=" " value="{{ podaci.email or '' }}">
-                        <label for="email">Email</label>
-                    </div>
+                <div class="polje">
+                    <input id="telefon" name="telefon" type="tel" maxlength="30" placeholder=" " value="{{ podaci.telefon or '' }}">
+                    <label for="telefon">Telefon, nije obavezno</label>
                 </div>
-                <button type="submit" class="dugme-prijava dugme-poruci">Poruči · <span class="pregled-ukupno"></span></button>
-                <button type="button" class="sporedno" onclick="this.closest('dialog').close()">Dodaj još</button>
+                <div class="polje">
+                    <input id="email" name="email" type="email" maxlength="100" placeholder=" " value="{{ podaci.email or '' }}">
+                    <label for="email">Email, nije obavezno</label>
+                </div>
+                <button type="submit" class="dugme-poruci">Poruči · <span class="pregled-ukupno"></span></button>
+            </div>
+            <div class="list-nastavak">
+                <button type="button" class="dugme-dodaj" onclick="this.closest('dialog').close()">Dodaj još</button>
             </div>
         </dialog>
     </form>
@@ -235,11 +242,11 @@
 {% if get_flashed_messages(category_filter=["potvrda"]) %}
 <dialog class="prozor potvrda" data-otvori>
     <div class="potvrda-telo">
-        <span class="potvrda-krug">{{ ikona("kvacica", 32) }}</span>
+        <span class="potvrda-krug">{{ ikona("kvacica", 30) }}</span>
         <h2>Porudžbina je primljena</h2>
         <p>Recepcija će je uskoro pregledati. Status pratite u delu Porudžbine.</p>
-        <button type="button" onclick="this.closest('dialog').close(); prikaziEkran('porudzbine')">Prati porudžbinu</button>
-        <button type="button" class="sporedno" onclick="this.closest('dialog').close()">Zatvori</button>
+        <button type="button" class="dugme-zlatno" onclick="this.closest('dialog').close(); prikaziEkran('porudzbine')">Prati porudžbinu</button>
+        <button type="button" class="dugme-tiho" onclick="this.closest('dialog').close()">Zatvori</button>
     </div>
 </dialog>
 {% endif %}

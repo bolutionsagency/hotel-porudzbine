@@ -109,3 +109,14 @@ def test_promena_vremena_samo_za_prihvacenu(klijent):
     klijent.post(f"/porudzbine/{sifra}/vreme", data={"vreme_cekanja": "45"})
     db.session.refresh(porudzbina)
     assert porudzbina.odluka.vreme_cekanja == 45
+
+
+def test_broj_novih_raste_kad_gost_poruci(klijent):
+    prijavi_recepciju(klijent)
+    pre = klijent.get("/porudzbine/broj-novih").get_json()["broj"]
+    with klijent.application.app_context():
+        from models import QRKod, Stavka
+        token = QRKod.query.filter_by(broj_sobe="101", aktivan=True).first().token
+        espreso = Stavka.query.filter_by(naziv="Espreso").first().sifra_stavke
+    klijent.post(f"/soba/{token}/porudzbina", data={f"kolicina_{espreso}": "1"})
+    assert klijent.get("/porudzbine/broj-novih").get_json()["broj"] == pre + 1

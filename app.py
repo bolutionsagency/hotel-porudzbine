@@ -254,6 +254,13 @@ def porudzbine():
                            istorija=istorija, status=status, soba=soba, statusi=Status.query.all())
 
 
+@app.route("/porudzbine/broj-novih")
+@prijava_obavezna
+def koliko_novih():
+    # strana zaposlenog ovo proverava na svakih nekoliko sekundi i zvoni kad broj poraste
+    return jsonify(broj=Porudzbina.query.filter_by(sifra_statusa=NA_CEKANJU).count())
+
+
 def odgovor_akcije(poruka, uspeh=True):
     # skripta šalje formu bez osvežavanja strane i dobija samo poruku
     if request.headers.get("X-Requested-With") == "fetch":

@@ -66,18 +66,20 @@
              data-polje-naziv="{{ s.naziv }}" data-polje-cena="{{ s.cena|broj }}" data-polje-opis="{{ s.opis or '' }}"
              data-polje-sifra_kategorije="{{ s.sifra_kategorije }}"
              data-slika="{{ url_for('static', filename='slike/' + s.slika) if s.slika else '' }}">
-            <div class="kartica-glavno">
+            <div class="kartica-vrh">
                 {% if s.slika %}
-                <div class="kartica-slika" style="background-image: url('{{ url_for('static', filename='slike/' + s.slika) }}')"></div>
+                <img class="kartica-pozadina" src="{{ url_for('static', filename='slike/' + s.slika) }}" alt="" loading="lazy">
                 {% else %}
-                <div class="kartica-slika bez-slike">{{ ikona(s.kategorija.ikona, 22) }}</div>
+                <div class="kartica-pozadina bez-slike">{{ ikona(s.kategorija.ikona, 56) }}</div>
                 {% endif %}
-                <div class="kartica-telo">
-                    <span class="kartica-kategorija">{{ s.kategorija.naziv }}</span>
+                <div class="stavka-senka"></div>
+                <span class="kartica-kategorija">{{ s.kategorija.naziv }}</span>
+                <span class="kartica-cena">{{ s.cena|dinari }}</span>
+                <div class="kartica-naziv">
+                    <span class="stavka-linija"></span>
                     <strong>{{ s.naziv }}</strong>
                     {% if s.opis %}<p>{{ s.opis }}</p>{% endif %}
                 </div>
-                <span class="kartica-cena">{{ s.cena|dinari }}</span>
             </div>
             <div class="kartica-dno" onclick="event.stopPropagation()">
                 <form method="post" action="{{ url_for('promeni_aktivnost_stavke', sifra=s.sifra_stavke) }}"
