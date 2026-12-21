@@ -108,23 +108,21 @@
             <button type="button" class="korpa-jos" onclick="this.closest('dialog').close()">{{ ikona("plus", 16) }} Dodaj još nešto</button>
 
             <div class="korpa-podaci">
+                <p class="korpa-naslov">Napomena i kontakt <span>nije obavezno</span></p>
                 <div class="polje">
                     <textarea id="napomena" name="napomena" maxlength="300" rows="2" placeholder=" ">{{ podaci.napomena or '' }}</textarea>
-                    <label for="napomena">Napomena za kuhinju ili recepciju</label>
+                    <label for="napomena">Napomena, na primer bez luka</label>
                 </div>
-                <details {% if podaci.telefon or podaci.email %}open{% endif %}>
-                    <summary>Kontakt za dostavu <span>nije obavezno</span></summary>
-                    <div class="red-polja">
-                        <div class="polje">
-                            <input id="telefon" name="telefon" type="tel" maxlength="30" placeholder=" " value="{{ podaci.telefon or '' }}">
-                            <label for="telefon">Telefon</label>
-                        </div>
-                        <div class="polje">
-                            <input id="email" name="email" type="email" maxlength="100" placeholder=" " value="{{ podaci.email or '' }}">
-                            <label for="email">Email</label>
-                        </div>
+                <div class="red-polja">
+                    <div class="polje">
+                        <input id="telefon" name="telefon" type="tel" maxlength="30" placeholder=" " value="{{ podaci.telefon or '' }}">
+                        <label for="telefon">Telefon</label>
                     </div>
-                </details>
+                    <div class="polje">
+                        <input id="email" name="email" type="email" maxlength="100" placeholder=" " value="{{ podaci.email or '' }}">
+                        <label for="email">Email</label>
+                    </div>
+                </div>
             </div>
 
             <div class="korpa-dno">

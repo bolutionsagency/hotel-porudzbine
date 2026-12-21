@@ -66,6 +66,11 @@ html {
     background: var(--osnova);
 }
 
+/* dok je otvoren prozor, strana ispod se ne pomera */
+html:has(dialog[open]) {
+    overflow: hidden;
+}
+
 /* prelaz između strana: stara strana se pretapa u novu umesto praznog ekrana */
 @view-transition {
     navigation: auto;
@@ -3366,6 +3371,7 @@ html:has(body.gost) {
 
 /* korpa kod gosta: list koji izlazi odozdo */
 dialog.prozor.list-porudzbine {
+    overscroll-behavior: contain;
     width: 100%;
     max-width: 560px;
     max-height: 90vh;
@@ -3555,22 +3561,21 @@ dialog.prozor.list-porudzbine[open] {
     min-height: 64px;
 }
 
-.korpa-podaci summary {
-    padding: 6px 0;
-    color: var(--tekst);
-    font-size: 13px;
+.korpa-naslov {
+    margin: 4px 0 2px;
+    font-size: 14px;
     font-weight: 500;
-    cursor: pointer;
 }
 
-.korpa-podaci summary span {
-    margin-left: 4px;
+.korpa-naslov span {
+    margin-left: 6px;
     color: var(--tekst-slabiji);
+    font-size: 12px;
     font-weight: 400;
 }
 
-.korpa-podaci details .red-polja {
-    margin-top: 8px;
+.korpa-podaci .red-polja {
+    grid-template-columns: 1fr 1fr;
 }
 
 .korpa-dno {
