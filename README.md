@@ -35,6 +35,10 @@ probne podatke: četiri statusa, tri zaposlena, četiri kategorije sa 15 stavki,
 i devet porudžbina u različitim statusima. Skripta može da se pokrene ponovo kad god bazu treba vratiti
 na početno stanje.
 
+Probne fotografije stavki i naslovne strane nalaze se u `static/pocetne_slike/`. Preuzete su sa
+Unsplash-a i koriste se po besplatnoj Unsplash licenci. Skripta ih kopira u `static/slike/`, gde aplikacija
+čuva i slike koje menadžer postavi.
+
 ## Probni nalozi
 
 | Korisničko ime | Lozinka | Uloga |

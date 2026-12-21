@@ -1,8 +1,10 @@
+import os
+import shutil
 from datetime import datetime, timedelta
 
 from werkzeug.security import generate_password_hash
 
-from app import app
+from app import app, FOLDER_SLIKE
 from models import (db, Status, Zaposleni, Kategorija, Stavka, Soba, QRKod, Porudzbina, SadrzajPorudzbine,
                     Odluka, Isporuka, novi_token, MENADZER, RECEPCIONER,
                     NA_CEKANJU, PRIHVACENA, ODBIJENA, ISPORUCENA)
@@ -34,9 +36,19 @@ def isporuci(p, zaposleni, posle):
     p.sifra_statusa = ISPORUCENA
 
 
+def prenesi_probne_slike():
+    # probne fotografije stavki i naslovne strane su u repozitorijumu, a aplikacija ih čita iz static/slike
+    izvor = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "pocetne_slike")
+    os.makedirs(FOLDER_SLIKE, exist_ok=True)
+    for ime in os.listdir(izvor):
+        if not os.path.exists(os.path.join(FOLDER_SLIKE, ime)):
+            shutil.copy(os.path.join(izvor, ime), FOLDER_SLIKE)
+
+
 def napuni_bazu():
     db.drop_all()
     db.create_all()
+    prenesi_probne_slike()
 
     db.session.add_all([
         Status(sifra_statusa=NA_CEKANJU, naziv="Na čekanju"),
@@ -58,23 +70,30 @@ def napuni_bazu():
     usluge = Kategorija(naziv="Usluge u sobi", ikona="usluge")
     prevoz = Kategorija(naziv="Prevoz", ikona="prevoz")
 
-    dorucak = Stavka(naziv="Doručak u sobi", opis="Omlet, sir, šunka, hleb, puter i džem", cena=950, kategorija=hrana)
+    dorucak = Stavka(naziv="Doručak u sobi", opis="Omlet, sir, šunka, hleb, puter i džem", cena=950,
+                     kategorija=hrana, slika="dorucak.jpg")
     pljeskavica = Stavka(naziv="Pljeskavica sa pomfritom", opis="Pljeskavica 250 g, pomfrit i salata", cena=1100,
-                         kategorija=hrana)
+                         kategorija=hrana, slika="pljeskavica.jpg")
     salata = Stavka(naziv="Cezar salata", opis="Piletina, zelena salata, parmezan i krutoni", cena=890,
-                    kategorija=hrana)
-    palacinke = Stavka(naziv="Palačinke sa eurokremom", opis="Dve palačinke", cena=450, kategorija=hrana)
-    espreso = Stavka(naziv="Espreso", cena=220, kategorija=pice)
-    sok = Stavka(naziv="Ceđeni sok od pomorandže", opis="0,3 l", cena=350, kategorija=pice)
-    voda = Stavka(naziv="Mineralna voda", opis="0,75 l", cena=280, kategorija=pice)
-    vino = Stavka(naziv="Čaša crnog vina", opis="0,2 l", cena=450, kategorija=pice)
-    peskiri = Stavka(naziv="Dodatni peškiri", opis="Komplet od dva peškira", cena=0, kategorija=usluge)
-    jastuk = Stavka(naziv="Dodatni jastuk i ćebe", cena=0, kategorija=usluge)
-    peglanje = Stavka(naziv="Peglanje košulje", opis="Cena po komadu", cena=400, kategorija=usluge)
-    ciscenje = Stavka(naziv="Vanredno čišćenje sobe", cena=1500, kategorija=usluge)
-    taksi = Stavka(naziv="Taksi do aerodroma", opis="Fiksna cena, do četiri putnika", cena=2900, kategorija=prevoz)
-    transfer = Stavka(naziv="Transfer do autobuske stanice", cena=1200, kategorija=prevoz)
-    bicikl = Stavka(naziv="Iznajmljivanje bicikla", opis="Pola dana", cena=1000, aktivna=False, kategorija=prevoz)
+                    kategorija=hrana, slika="cezar-salata.jpg")
+    palacinke = Stavka(naziv="Palačinke sa eurokremom", opis="Dve palačinke", cena=450, kategorija=hrana,
+                       slika="palacinke.jpg")
+    espreso = Stavka(naziv="Espreso", cena=220, kategorija=pice, slika="espreso.jpg")
+    sok = Stavka(naziv="Ceđeni sok od pomorandže", opis="0,3 l", cena=350, kategorija=pice,
+                 slika="sok-od-pomorandze.jpg")
+    voda = Stavka(naziv="Mineralna voda", opis="0,75 l", cena=280, kategorija=pice, slika="mineralna-voda.jpg")
+    vino = Stavka(naziv="Čaša crnog vina", opis="0,2 l", cena=450, kategorija=pice, slika="crno-vino.jpg")
+    peskiri = Stavka(naziv="Dodatni peškiri", opis="Komplet od dva peškira", cena=0, kategorija=usluge,
+                     slika="peskiri.jpg")
+    jastuk = Stavka(naziv="Dodatni jastuk i ćebe", cena=0, kategorija=usluge, slika="jastuk-i-cebe.jpg")
+    peglanje = Stavka(naziv="Peglanje košulje", opis="Cena po komadu", cena=400, kategorija=usluge,
+                      slika="peglanje.jpg")
+    ciscenje = Stavka(naziv="Vanredno čišćenje sobe", cena=1500, kategorija=usluge, slika="ciscenje-sobe.jpg")
+    taksi = Stavka(naziv="Taksi do aerodroma", opis="Fiksna cena, do četiri putnika", cena=2900,
+                   kategorija=prevoz, slika="taksi.jpg")
+    transfer = Stavka(naziv="Transfer do autobuske stanice", cena=1200, kategorija=prevoz, slika="transfer.jpg")
+    bicikl = Stavka(naziv="Iznajmljivanje bicikla", opis="Pola dana", cena=1000, aktivna=False,
+                    kategorija=prevoz, slika="bicikl.jpg")
     db.session.add_all([dorucak, pljeskavica, salata, palacinke, espreso, sok, voda, vino,
                         peskiri, jastuk, peglanje, ciscenje, taksi, transfer, bicikl])
 
