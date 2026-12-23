@@ -108,7 +108,20 @@ Zaposleni(<u>sifra_zaposlenog</u>, ime, prezime, korisnicko_ime, lozinka, uloga,
 Strani ključ mora da pokazuje na postojeći zapis. Zato ne mogu da se obrišu kategorija koja ima
 stavke, stavka koja je bila poručena, soba koja ima porudžbine i zaposleni koji je nešto zabeležio.
 
-Pravila PR1 do PR9 su ista kao u opisu problema. Uz ovaj model dodata su još četiri:
+Poslovna pravila iz opisa problema:
+
+- PR1 Aplikacija može da se koristi samo preko važećeg linka sobe iz QR koda. Ako link nije važeći, gost
+  dobija poruku i ne može da koristi aplikaciju.
+- PR2 Gost vidi i može da poruči samo stavke koje su trenutno u ponudi.
+- PR3 Porudžbina mora da ima bar jednu stavku.
+- PR4 Nova porudžbina je na čekanju dok je recepcija ne prihvati ili odbije.
+- PR5 Kad prihvati porudžbinu, recepcija upiše koliko će gost čekati. Kad je odbije, upiše razlog.
+- PR6 Kao isporučena može da se označi samo prihvaćena porudžbina.
+- PR7 Stavka koja je već poručivana ne briše se, nego se isključi iz ponude.
+- PR8 Ponudu, sobe i statistiku vodi menadžer, a recepcija obrađuje porudžbine.
+- PR9 Ako se QR kod zloupotrebi, menadžer sobi da novi link, a stari prestaje da važi.
+
+Uz ovaj model dodata su još četiri:
 
 - PR10 Uz odluku i isporuku pamti se koji zaposleni ih je zabeležio i kada.
 - PR11 Soba u svakom trenutku ima tačno jedan aktivan QR kod.

@@ -62,7 +62,7 @@ Testovi se pokreću iz foldera projekta komandom `pytest`. Rade nad privremenom 
 |---|---|---|---|---|---|---|
 | S1 | Šta se računa | Statistika za poslednjih 30 dana | Samo prihvaćene i isporučene: 5 porudžbina | 5 porudžbina, 8.470 din | prolazi | `test_statistika_racuna_samo_prihvacene_i_isporucene` |
 | S2 | Neispravan period | Od 20.12.2026. do 01.12.2026. | Poruka, prikazuje se poslednjih 30 dana | "Izaberite ispravan period: datum od ne sme biti posle datuma do." | prolazi | `test_statistika_racuna_samo_prihvacene_i_isporucene` |
-| S3 | Prazan period | Januar 2020. | Poruka da nema porudžbina | "U izabranom periodu nema prihvaćenih ni isporučenih porudžbina." | prolazi | ručno |
+| S3 | Prazan period | Januar 2020. | Poruka da nema porudžbina | "U izabranom periodu nema porudžbina." | prolazi | ručno |
 
 ## Greške pronađene proverama
 
