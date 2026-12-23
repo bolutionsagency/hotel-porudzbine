@@ -65,7 +65,7 @@ Status(<u>sifra_statusa</u>, naziv)
 - sifra_statusa INT, primarni ključ
 - naziv VARCHAR(20), obavezno, ne ponavlja se
 
-Tabela ima četiri stalna reda: 1 Na čekanju, 2 Prihvaćena, 3 Odbijena, 4 Isporučena.
+Tabela ima pet stalnih redova: 1 Na čekanju, 2 Prihvaćena, 3 Odbijena, 4 Isporučena, 5 Otkazana.
 
 Porudzbina(<u>sifra_porudzbine</u>, datum_vreme, napomena, telefon, email, broj_sobe FK, sifra_statusa FK)
 - sifra_porudzbine INT, primarni ključ, automatski broj
@@ -121,13 +121,16 @@ Poslovna pravila iz opisa problema:
 - PR8 Ponudu, sobe i statistiku vodi menadžer, a recepcija obrađuje porudžbine.
 - PR9 Ako se QR kod zloupotrebi, menadžer sobi da novi link, a stari prestaje da važi.
 
-Uz ovaj model dodata su još četiri:
+Uz ovaj model dodato je još pet:
 
 - PR10 Uz odluku i isporuku pamti se koji zaposleni ih je zabeležio i kada.
 - PR11 Soba u svakom trenutku ima tačno jedan aktivan QR kod.
 - PR12 Zaposleni koji je nešto zabeležio ne briše se, nego se deaktivira i više ne može da se prijavi.
-- PR13 Gost može da otkaže porudžbinu samo dok je na čekanju. Takva porudžbina još nema odluku ni
-  isporuku, pa se briše zajedno sa svojim sadržajem.
+- PR13 Gost može da otkaže porudžbinu samo dok je na čekanju. Otkazana porudžbina ostaje u istoriji i ne
+  ulazi u prihod.
+- PR14 Spisak porudžbina koji vidi gost kreće iznova svakog dana u 15 časova, kad se prijavljuju novi gosti.
+  Ostaju samo porudžbine koje su prihvaćene a nisu isporučene i one poslate u poslednjih sat vremena.
+  Recepcija i dalje vidi sve porudžbine.
 
 Da se odluka donosi samo za porudžbinu na čekanju, a isporuka beleži samo za prihvaćenu porudžbinu,
 proverava aplikacija pre upisa u bazu.
@@ -142,8 +145,8 @@ pa je model i u drugoj normalnoj formi. Nazivi kategorija i statusa, tokeni i po
 Cena u tabeli Sadrzaj_porudzbine je cena u trenutku porudžbine. Kad hotel promeni cenu, stare
 porudžbine i statistika ostaju tačni.
 
-Status bi mogao da se izvede iz tabela Odluka i Isporuka, ali ga čuvamo u porudžbini jer recepcija po
-njemu filtrira spisak. Status se menja zajedno sa upisom odluke ili isporuke.
+Status se delom vidi i iz tabela Odluka i Isporuka, ali ga čuvamo u porudžbini jer recepcija po njemu
+filtrira spisak, a otkazivanje nema svoju tabelu. Status se menja zajedno sa upisom odluke ili isporuke.
 
 ## 5. Veza sa procesima
 

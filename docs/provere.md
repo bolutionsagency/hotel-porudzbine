@@ -6,7 +6,7 @@ Većina provera postoji i kao automatski test u folderu `tests/`; kolona Test na
 oznakom "ručno" rađene su u aplikaciji na http://localhost:5000.
 
 Testovi se pokreću iz foldera projekta komandom `pytest`. Rade nad privremenom bazom, pa ne menjaju
-`instance/hotel.db`. Poslednje pokretanje 21.12.2026: 38 testova, svi prolaze.
+`instance/hotel.db`. Poslednje pokretanje 23.12.2026: 43 testa, svi prolaze.
 
 ## Gost i porudžbina (procesi 2.1 i 2.2)
 
@@ -21,8 +21,10 @@ Testovi se pokreću iz foldera projekta komandom `pytest`. Rade nad privremenom 
 | G7 | Status i cena nove porudžbine (PR4) | Poručiti 2 espresa, pa promeniti cenu espresa na 300 | Status Na čekanju, ukupno ostaje 440 din | Na čekanju, 440 din i posle promene cene | prolazi | `test_nova_porudzbina_je_na_cekanju_i_pamti_cenu` |
 | G8 | Neispravan email | Porudžbina sa emailom "nije-email" | Odbija se, upisano ostaje u prozoru | "Email adresa nije ispravna.", prozor ostaje otvoren | prolazi | ručno |
 | G9 | Gost vidi odluku | Recepcija odbije porudžbinu sobe 102 uz razlog | Gost u Moje porudžbine vidi razlog | Razlog se vidi uz status Odbijena | prolazi | ručno |
-| G10 | Otkazivanje (PR13) | Gost iz sobe 101 poruči espreso pa ga otkaže; zatim pokuša da otkaže prihvaćenu porudžbinu | Porudžbina na čekanju se briše, prihvaćena ostaje | Na čekanju obrisana; prihvaćena i dalje postoji | prolazi | `test_gost_otkazuje_samo_porudzbinu_na_cekanju` |
+| G10 | Otkazivanje (PR13) | Gost iz sobe 101 poruči espreso pa ga otkaže; zatim pokuša da otkaže prihvaćenu porudžbinu | Porudžbina na čekanju postaje Otkazana i ostaje u istoriji, prihvaćena se ne menja | Prva je Otkazana i nema odluku; druga je i dalje Prihvaćena | prolazi | `test_gost_otkazuje_samo_porudzbinu_na_cekanju` |
 | G11 | Otkazivanje tuđe porudžbine | Linkom druge sobe otkazati porudžbinu na čekanju | Odbija se | Kod 404, porudžbina ostaje | prolazi | `test_gost_ne_otkazuje_porudzbinu_druge_sobe` |
+| G12 | Spisak gosta u 15 časova (PR14) | Porudžbina od 13:00, isporučena, na čekanju ili odbijena; spisak u 14:59, pa u 15:00 | U 14:59 se vidi, u 15:00 se ne vidi | U 14:59 je na spisku, u 15:00 nije | prolazi | `test_spisak_gosta_krece_iznova_u_15` |
+| G13 | Izuzeci u 15 časova (PR14) | Prihvaćena porudžbina od 13:00; porudžbina na čekanju od 14:30 u 15:00, 15:30 i 15:31 | Prihvaćena ostaje; druga ostaje sat vremena od slanja | Prihvaćena je na spisku; druga je na spisku u 15:00 i 15:30, u 15:31 nije | prolazi | `test_posle_15_ostaju_prihvacena_i_skoro_poslata` |
 
 ## Recepcija (proces 2.3)
 
@@ -37,6 +39,7 @@ Testovi se pokreću iz foldera projekta komandom `pytest`. Rade nad privremenom 
 | R7 | Ispravka greške vraćanjem korak nazad | Odbiti porudžbinu pa je vratiti; prihvatiti, isporučiti pa vratiti; vratiti još dva puta | Odbijena se vraća na čekanje bez odluke, isporučena među prihvaćene bez isporuke, porudžbina na čekanju se ne vraća dalje | Na čekanju bez odluke; Prihvaćena bez isporuke; poslednji put "je već na čekanju." | prolazi | `test_greska_se_ispravlja_vracanjem_korak_nazad` |
 | R8 | Promena vremena čekanja (PR5) | Promeniti vreme porudžbini na čekanju, pa prihvaćenoj uz 181 i 45 min | Menja se samo vreme prihvaćene, u granicama 1 do 180 | Na čekanju bez odluke; 181 odbijeno, ostaje 15; zatim 45 | prolazi | `test_promena_vremena_samo_za_prihvacenu` |
 | R9 | Obaveštenje o novoj porudžbini | Recepcija pročita broj novih, gost poruči espreso iz sobe 101 | Broj novih poraste za jedan | Broj porastao za jedan | prolazi | `test_broj_novih_raste_kad_gost_poruci` |
+| R10 | Otkazana porudžbina na recepciji (PR13) | Gost otkaže porudžbinu; recepcija je prihvati, odbije, isporuči i vrati; otvori istoriju | Nijedna radnja ne prolazi, porudžbina se vidi u istoriji | Sve četiri radnje odbijene, status ostaje Otkazana i vidi se u istoriji | prolazi | `test_otkazana_porudzbina_ostaje_u_istoriji_i_ne_menja_se` |
 
 ## Ponuda, sobe i zaposleni (procesi 1.1 i 1.2)
 

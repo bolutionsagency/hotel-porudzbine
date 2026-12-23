@@ -2164,6 +2164,11 @@ html:has(body.gost) {
     color: var(--uspeh);
 }
 
+.status-5 {
+    background: var(--linija);
+    color: var(--tekst-slabiji);
+}
+
 .potvrda-telo {
     display: flex;
     flex-direction: column;
@@ -3683,6 +3688,10 @@ dialog.prozor.list-porudzbine[open] {
 
 .gp-status-4 .gp-status {
     color: #6fcf97;
+}
+
+.gp-status-5 .gp-status {
+    color: rgba(255, 255, 255, 0.55);
 }
 
 .logo small {

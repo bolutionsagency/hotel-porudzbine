@@ -7,7 +7,7 @@ from werkzeug.security import generate_password_hash
 from app import app, FOLDER_SLIKE
 from models import (db, Status, Zaposleni, Kategorija, Stavka, Soba, QRKod, Porudzbina, SadrzajPorudzbine,
                     Odluka, Isporuka, novi_token, MENADZER, RECEPCIONER,
-                    NA_CEKANJU, PRIHVACENA, ODBIJENA, ISPORUCENA)
+                    NA_CEKANJU, PRIHVACENA, ODBIJENA, ISPORUCENA, OTKAZANA)
 
 
 def porudzbina(soba, pre, stavke, napomena=None, telefon=None):
@@ -55,6 +55,7 @@ def napuni_bazu():
         Status(sifra_statusa=PRIHVACENA, naziv="Prihvaćena"),
         Status(sifra_statusa=ODBIJENA, naziv="Odbijena"),
         Status(sifra_statusa=ISPORUCENA, naziv="Isporučena"),
+        Status(sifra_statusa=OTKAZANA, naziv="Otkazana"),
     ])
 
     menadzer = Zaposleni(ime="Milica", prezime="Jovanović", korisnicko_ime="menadzer",

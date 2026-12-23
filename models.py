@@ -24,6 +24,7 @@ NA_CEKANJU = 1
 PRIHVACENA = 2
 ODBIJENA = 3
 ISPORUCENA = 4
+OTKAZANA = 5
 
 
 # SQLite proverava strane ključeve tek kad se ovo uključi

@@ -25,6 +25,8 @@
         <button type="submit" class="ikona-okvir" title="Vrati na čekanje" aria-label="Vrati na čekanje">{{ ikona("nazad", 17) }}</button>
     </form>
 </div>
+{% elif p.sifra_statusa == 5 %}
+<p class="porudzbina-kontakt">Gost je otkazao porudžbinu.</p>
 {% else %}
 {% if p.sifra_statusa == 3 %}
 <p class="gost-napomena odbijena">Razlog: {{ p.odluka.razlog_odbijanja }}, odbio {{ p.odluka.zaposleni.ime }}</p>

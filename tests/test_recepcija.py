@@ -1,7 +1,7 @@
 import pytest
 
 from conftest import poruke, prijavi_recepciju
-from models import db, Porudzbina, NA_CEKANJU, PRIHVACENA, ODBIJENA, ISPORUCENA
+from models import db, Porudzbina, NA_CEKANJU, PRIHVACENA, ODBIJENA, ISPORUCENA, OTKAZANA
 
 
 def nova_porudzbina():
@@ -120,3 +120,18 @@ def test_broj_novih_raste_kad_gost_poruci(klijent):
         espreso = Stavka.query.filter_by(naziv="Espreso").first().sifra_stavke
     klijent.post(f"/soba/{token}/porudzbina", data={f"kolicina_{espreso}": "1"})
     assert klijent.get("/porudzbine/broj-novih").get_json()["broj"] == pre + 1
+
+
+def test_otkazana_porudzbina_ostaje_u_istoriji_i_ne_menja_se(klijent):
+    prijavi_recepciju(klijent)
+    p = nova_porudzbina()
+    sifra = p.sifra_porudzbine
+    klijent.post(f"/soba/{p.soba.aktivan_qr().token}/porudzbine/{sifra}/otkazi")
+    for radnja in ["prihvati", "odbij", "isporuci", "vrati"]:
+        odgovor = klijent.post(f"/porudzbine/{sifra}/{radnja}", data={"vreme_cekanja": "15", "razlog": "Nema."},
+                               headers={"X-Requested-With": "fetch"})
+        assert not odgovor.get_json()["uspeh"]
+    db.session.refresh(p)
+    assert p.sifra_statusa == OTKAZANA
+    html = klijent.get("/porudzbine?prikaz=istorija&status=5").get_data(as_text=True)
+    assert "Gost je otkazao porudžbinu." in html

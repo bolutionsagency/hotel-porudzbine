@@ -10,6 +10,7 @@
     2: ("U pripremi", "Porudžbina se priprema."),
     3: ("Odbijena", "Porudžbina je odbijena."),
     4: ("Isporučena", "Porudžbina je isporučena. Prijatno!"),
+    5: ("Otkazana", "Otkazali ste ovu porudžbinu."),
 } %}
 {% macro naslovni_deo(naslov, opis, vrsta="") %}
 <div class="naslovna {{ vrsta }}" {% if naslovna %}style="background-image: url('{{ naslovna }}')"{% endif %}>
@@ -137,7 +138,7 @@
 </section>
 
 <section class="ekran" id="ekran-porudzbine" hidden>
-    {{ naslovni_deo("Moje porudžbine", "Porudžbine iz vaše sobe od danas i dokle su stigle.", "mala") }}
+    {{ naslovni_deo("Moje porudžbine", "Porudžbine iz vaše sobe i dokle su stigle.", "mala") }}
 
     <div id="moje-porudzbine" data-osvezavanje="15">
         {% for p in porudzbine %}
@@ -188,7 +189,7 @@
         </article>
         {% else %}
         <div class="prazan-ekran">
-            <p>Danas još nemate porudžbina.</p>
+            <p>Još nemate porudžbina.</p>
             <button type="button" class="dugme-dodaj" onclick="prikaziEkran('ponuda')">Pogledaj ponudu</button>
         </div>
         {% endfor %}
@@ -262,8 +263,7 @@
 <dialog id="prozor-otkazi" class="prozor">
     {{ zaglavlje_prozora("Otkazati porudžbinu?") }}
     <form method="post" class="forma-prozor">
-        <p class="napomena-forme">Porudžbina se otkazuje i recepcija je više neće videti. Otkazati se može dok je recepcija
-            ne prihvati.</p>
+        <p class="napomena-forme">Recepcija neće pripremati ovu porudžbinu. Otkazati se može dok je recepcija ne prihvati.</p>
         <div class="dugmad">
             <button type="button" class="sporedno" onclick="this.closest('dialog').close()">Ne</button>
             <button type="submit" class="dugme-odbij">Da, otkaži</button>

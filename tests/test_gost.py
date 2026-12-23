@@ -1,7 +1,10 @@
+from datetime import datetime
+
 import pytest
 
 from conftest import poruke
-from models import db, Soba, Stavka, Porudzbina, QRKod, NA_CEKANJU
+from app import porudzbine_za_gosta
+from models import db, Soba, Stavka, Porudzbina, QRKod, NA_CEKANJU, PRIHVACENA, ODBIJENA, ISPORUCENA, OTKAZANA
 
 
 def token_sobe(broj):
@@ -62,19 +65,21 @@ def test_nova_porudzbina_je_na_cekanju_i_pamti_cenu(klijent):
 
 
 def test_gost_otkazuje_samo_porudzbinu_na_cekanju(klijent):
-    from models import db, Porudzbina, QRKod, Stavka, NA_CEKANJU, PRIHVACENA
     token = QRKod.query.filter_by(broj_sobe="101", aktivan=True).first().token
     espreso = Stavka.query.filter_by(naziv="Espreso").first().sifra_stavke
     klijent.post(f"/soba/{token}/porudzbina", data={f"kolicina_{espreso}": "1"})
     nova = Porudzbina.query.filter_by(broj_sobe="101", sifra_statusa=NA_CEKANJU).order_by(
         Porudzbina.sifra_porudzbine.desc()).first().sifra_porudzbine
     klijent.post(f"/soba/{token}/porudzbine/{nova}/otkazi")
-    assert db.session.get(Porudzbina, nova) is None
+    db.session.expire_all()
+    assert db.session.get(Porudzbina, nova).sifra_statusa == OTKAZANA
+    assert db.session.get(Porudzbina, nova).odluka is None
 
     prihvacena = Porudzbina.query.filter_by(sifra_statusa=PRIHVACENA).first()
     tudj_token = QRKod.query.filter_by(broj_sobe=prihvacena.broj_sobe, aktivan=True).first().token
     klijent.post(f"/soba/{tudj_token}/porudzbine/{prihvacena.sifra_porudzbine}/otkazi")
-    assert db.session.get(Porudzbina, prihvacena.sifra_porudzbine) is not None
+    db.session.refresh(prihvacena)
+    assert prihvacena.sifra_statusa == PRIHVACENA
 
 
 def test_gost_ne_otkazuje_porudzbinu_druge_sobe(klijent):
@@ -84,3 +89,29 @@ def test_gost_ne_otkazuje_porudzbinu_druge_sobe(klijent):
     odgovor = klijent.post(f"/soba/{drugi}/porudzbine/{porudzbina.sifra_porudzbine}/otkazi")
     assert odgovor.status_code == 404
     assert db.session.get(Porudzbina, porudzbina.sifra_porudzbine) is not None
+
+
+def na_spisku(p, sat, minut):
+    return p in porudzbine_za_gosta(p.soba, datetime(2026, 12, 10, sat, minut))
+
+
+def porudzbina_u(sat, minut, status):
+    p = Porudzbina(broj_sobe="101", datum_vreme=datetime(2026, 12, 10, sat, minut), sifra_statusa=status)
+    db.session.add(p)
+    db.session.commit()
+    return p
+
+
+@pytest.mark.parametrize("status", [NA_CEKANJU, ODBIJENA, ISPORUCENA])
+def test_spisak_gosta_krece_iznova_u_15(klijent, status):
+    p = porudzbina_u(13, 0, status)
+    assert na_spisku(p, 14, 59)
+    assert not na_spisku(p, 15, 0)
+
+
+def test_posle_15_ostaju_prihvacena_i_skoro_poslata(klijent):
+    assert na_spisku(porudzbina_u(13, 0, PRIHVACENA), 15, 0)
+    skoro_poslata = porudzbina_u(14, 30, NA_CEKANJU)
+    assert na_spisku(skoro_poslata, 15, 0)
+    assert na_spisku(skoro_poslata, 15, 30)
+    assert not na_spisku(skoro_poslata, 15, 31)

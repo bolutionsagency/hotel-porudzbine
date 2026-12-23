@@ -11,7 +11,8 @@ from werkzeug.utils import secure_filename
 from datetime import datetime, date, timedelta
 
 from models import (db, Zaposleni, Kategorija, Stavka, Soba, QRKod, Status, Porudzbina, SadrzajPorudzbine, Odluka,
-                    Isporuka, novi_token, MENADZER, RECEPCIONER, IKONE_KATEGORIJA, NA_CEKANJU, PRIHVACENA, ODBIJENA, ISPORUCENA)
+                    Isporuka, novi_token, MENADZER, RECEPCIONER, IKONE_KATEGORIJA, NA_CEKANJU, PRIHVACENA, ODBIJENA,
+                    ISPORUCENA, OTKAZANA)
 
 # folder instance je uvek pored app.py, iz kog god foldera da se aplikacija pokrene
 FOLDER_APLIKACIJE = os.path.dirname(os.path.abspath(__file__))
@@ -22,6 +23,9 @@ app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "lokalni-kljuc-za-razvoj
 app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("BAZA", "sqlite:///hotel.db")
 db.init_app(app)
 
+# sat od kog se prijavljuju novi gosti
+SAT_PRIJAVE = 15
+
 # podaci hotela koje gost vidi u delu Info
 HOTEL = {
     "naziv": "Hotel Lipa",
@@ -29,7 +33,7 @@ HOTEL = {
     "telefon": "+381 11 123 4567",
     "wifi_mreza": "Lipa-Gost",
     "wifi_lozinka": "lipa2026",
-    "prijava": "od 14:00",
+    "prijava": f"od {SAT_PRIJAVE}:00",
     "odjava": "do 11:00",
     "dorucak": "07:00 do 10:30, restoran u prizemlju",
 }
@@ -140,6 +144,19 @@ def soba_po_tokenu(token):
     return kod.soba if kod else None
 
 
+def porudzbine_za_gosta(soba, sada):
+    # PR14: u vreme prijave novih gostiju spisak kreće iznova, da novi gost ne vidi tuđe porudžbine
+    reset = sada.replace(hour=SAT_PRIJAVE, minute=0, second=0, microsecond=0)
+    if sada < reset:
+        reset -= timedelta(days=1)
+    porudzbine = (Porudzbina.query.filter(Porudzbina.broj_sobe == soba.broj_sobe,
+                                          Porudzbina.datum_vreme >= reset - timedelta(days=1))
+                  .order_by(Porudzbina.datum_vreme.desc()).all())
+    # posle reseta ostaju prihvaćene a neisporučene i one poslate u poslednjih sat vremena
+    return [p for p in porudzbine if p.datum_vreme >= reset or p.sifra_statusa == PRIHVACENA
+            or p.datum_vreme >= sada - timedelta(hours=1)]
+
+
 def prikazi_ponudu(soba, token, prozor=None):
     ponuda = []
     for kategorija in Kategorija.query.order_by(Kategorija.naziv).all():
@@ -147,10 +164,7 @@ def prikazi_ponudu(soba, token, prozor=None):
         stavke = [s for s in kategorija.stavke if s.aktivna]
         if stavke:
             ponuda.append((kategorija, sorted(stavke, key=lambda s: s.naziv)))
-    pocetak_dana = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
-    porudzbine = (Porudzbina.query.filter(Porudzbina.broj_sobe == soba.broj_sobe,
-                                          Porudzbina.datum_vreme >= pocetak_dana)
-                  .order_by(Porudzbina.datum_vreme.desc()).all())
+    porudzbine = porudzbine_za_gosta(soba, datetime.now())
     aktivnih = sum(1 for p in porudzbine if p.sifra_statusa in (NA_CEKANJU, PRIHVACENA))
     # naslovna slika hotela je fajl static/slike/naslovna.jpg; dok ga nema, prikazuje se samo podloga u bojama
     naslovna = None
@@ -229,13 +243,13 @@ def otkazi_porudzbinu(token, sifra):
     porudzbina = db.get_or_404(Porudzbina, sifra)
     if porudzbina.broj_sobe != soba.broj_sobe:
         abort(404)
-    # PR13: gost otkazuje samo dok recepcija nije odlučila; takva porudžbina se briše
-    if porudzbina.sifra_statusa != NA_CEKANJU:
-        flash("Porudžbina je već prihvaćena i ne može da se otkaže. Pozovite recepciju.", "greska")
+    # PR13: gost otkazuje samo dok recepcija nije odlučila; porudžbina ostaje u istoriji kao otkazana
+    if porudzbina.sifra_statusa == OTKAZANA:
+        flash("Porudžbina je već otkazana.", "greska")
+    elif porudzbina.sifra_statusa != NA_CEKANJU:
+        flash("Porudžbina je već obrađena i ne može da se otkaže. Pozovite recepciju.", "greska")
     else:
-        for red in porudzbina.sadrzaj:
-            db.session.delete(red)
-        db.session.delete(porudzbina)
+        porudzbina.sifra_statusa = OTKAZANA
         db.session.commit()
         flash("Porudžbina je otkazana.", "uspeh")
     return redirect(url_for("gost", token=token, _anchor="porudzbine"))
@@ -387,6 +401,8 @@ def vrati_porudzbinu(sifra):
         db.session.delete(porudzbina.odluka)
         porudzbina.sifra_statusa = NA_CEKANJU
         poruka = f"Porudžbina iz sobe {porudzbina.broj_sobe} je vraćena na čekanje."
+    elif porudzbina.sifra_statusa == OTKAZANA:
+        return odgovor_akcije("Gost je otkazao ovu porudžbinu i ona ne može da se vrati.", False)
     else:
         return odgovor_akcije(f"Porudžbina iz sobe {porudzbina.broj_sobe} je već na čekanju.", False)
     db.session.commit()
@@ -851,7 +867,8 @@ def procitaj_datum(tekst):
 
 # boje grafikona, proverene da se razlikuju i kod slabijeg raspoznavanja boja
 BOJE_GRAFIKONA = ["#0094a6", "#e07a2f", "#3e6fd8", "#b8870f", "#8a5cd6", "#d4507f"]
-BOJE_STATUSA = {NA_CEKANJU: "#d19a00", PRIHVACENA: "#1b5e66", ODBIJENA: "#b42318", ISPORUCENA: "#1f7a4d"}
+BOJE_STATUSA = {NA_CEKANJU: "#d19a00", PRIHVACENA: "#1b5e66", ODBIJENA: "#b42318", ISPORUCENA: "#1f7a4d",
+                OTKAZANA: "#8a979a"}
 
 
 def krug(delovi):

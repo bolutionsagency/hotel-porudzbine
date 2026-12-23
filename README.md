@@ -86,7 +86,7 @@ bazom. Evidencija provera je u [docs/provere.md](docs/provere.md).
 
 Koristi se SQLite baza `instance/hotel.db`. Tabele su opisane u `models.py` i odgovaraju relacionom
 modelu iz `docs/`. Skripta `pocetni_podaci.py` briše postojeće tabele, pravi ih ponovo i upisuje
-probne podatke: četiri statusa, tri zaposlena, četiri kategorije sa 15 stavki, šest soba sa QR kodovima
+probne podatke: pet statusa, tri zaposlena, četiri kategorije sa 15 stavki, šest soba sa QR kodovima
 i devet porudžbina u različitim statusima. Skripta može da se pokrene ponovo kad god bazu treba vratiti
 na početno stanje.
 
@@ -107,8 +107,7 @@ ključ iz `app.py`.
 
 ## Poznata ograničenja
 
-- Gost vidi sve porudžbine iz svoje sobe od tog dana. Kad se gost promeni, menadžer izdaje sobi novi QR kod
-  da stari link prestane da važi.
-- Otkazana porudžbina se briše i ne ulazi u istoriju.
+- QR kod sobe je stalan, da se ne štampa za svakog gosta, pa sačuvan link radi i posle odjave. Ako se link
+  zloupotrebi, menadžer sobi izdaje novi kod.
 - Kad se odluka vrati na čekanje, prethodna odluka se ne čuva.
 - Zvučno obaveštenje pregledač može da blokira dok se na strani ne klikne bar jednom.
